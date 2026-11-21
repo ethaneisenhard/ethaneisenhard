@@ -496,9 +496,9 @@
     <nav class="dock" aria-label="About and links">
         <!-- Desktop: profile icon with hover tooltip -->
         <div class="dock-item dock-profile dock-profile--desktop">
-            <button type="button" class="dock-button dock-button--photo" aria-label="About Ethan Joshua Eisenhard">
+            <a class="dock-button dock-button--photo" href="resume.html" aria-label="Ethan Joshua Eisenhard — Resume">
                 <img src="images/ethan-eisenhard.jpg" alt="Ethan Joshua Eisenhard">
-            </button>
+            </a>
             <div class="dock-tooltip" role="tooltip">
                 <h1 class="dock-tooltip-name">Ethan Joshua Eisenhard</h1>
                 <p class="dock-tooltip-bio">Howdy :) I'm Ethan a world traveling artist and engineer who loves to share
@@ -506,12 +506,11 @@
             </div>
         </div>
 
-        <!-- Mobile: profile icon that opens the about modal -->
+        <!-- Mobile: profile icon links to the resume -->
         <div class="dock-item dock-profile dock-profile--mobile">
-            <button type="button" class="dock-button dock-button--photo" id="profileMobileBtn"
-                aria-label="About Ethan Joshua Eisenhard" aria-haspopup="dialog" aria-controls="profileModal">
+            <a class="dock-button dock-button--photo" href="resume.html" aria-label="Ethan Joshua Eisenhard — Resume">
                 <img src="images/ethan-eisenhard.jpg" alt="Ethan Joshua Eisenhard">
-            </button>
+            </a>
         </div>
 
         <div class="dock-item">
@@ -688,34 +687,6 @@
                 });
             });
 
-            // Mobile: profile icon opens a modal with photo + bio.
-            // Close on backdrop click, the X button, or ESC.
-            const profileMobileBtn = document.getElementById('profileMobileBtn');
-            const profileModal = document.getElementById('profileModal');
-            const profileModalClose = document.getElementById('profileModalClose');
-
-            const closeProfileModal = () => profileModal && profileModal.classList.remove('is-open');
-
-            if (profileMobileBtn && profileModal) {
-                profileMobileBtn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    profileModal.classList.add('is-open');
-                });
-
-                profileModal.addEventListener('click', (e) => {
-                    if (e.target === profileModal) closeProfileModal();
-                });
-
-                if (profileModalClose) {
-                    profileModalClose.addEventListener('click', closeProfileModal);
-                }
-
-                document.addEventListener('keydown', (e) => {
-                    if (e.key === 'Escape' && profileModal.classList.contains('is-open')) {
-                        closeProfileModal();
-                    }
-                });
-            }
         })();
     </script>
 </body>

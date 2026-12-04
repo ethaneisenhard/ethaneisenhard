@@ -288,32 +288,127 @@
             transform: translateY(0) scale(1);
         }
 
-        /* Sculpted Gallery Picture Frame */
+        /* Sculpted Gallery Picture Frame — mitered walnut wood moulding */
         .picture-frame {
+            --frame-w: clamp(16px, 2.2vw, 26px);
             position: relative;
             width: 100%;
-            padding: clamp(12px, 1.8vw, 20px);
-            border-radius: 4px;
-            background:
-                linear-gradient(135deg, #4b3625 0%, #2b1d13 38%, #1c130c 68%, #3c2a1c 100%);
+            padding: var(--frame-w);
+            border-radius: 3px;
+            background: #1c110a;
             box-shadow:
-                inset 0 1px 1px rgba(255, 232, 198, 0.28),
-                inset 0 -2px 3px rgba(0, 0, 0, 0.75),
-                inset 2px 0 3px rgba(255, 232, 198, 0.12),
-                inset -2px 0 3px rgba(0, 0, 0, 0.65),
-                0 0 0 1px rgba(214, 180, 118, 0.24),
-                0 34px 90px rgba(0, 0, 0, 0.85),
-                0 12px 30px rgba(0, 0, 0, 0.6);
+                0 0 0 1px rgba(214, 176, 122, 0.22),
+                0 34px 90px rgba(0, 0, 0, 0.86),
+                0 12px 30px rgba(0, 0, 0, 0.62);
+        }
+
+        .picture-frame::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            z-index: 3;
+            box-shadow:
+                inset 0 1px 1px rgba(255, 234, 200, 0.28),
+                inset 0 -2px 3px rgba(0, 0, 0, 0.72),
+                inset 1px 0 2px rgba(255, 228, 188, 0.14),
+                inset -2px 0 3px rgba(0, 0, 0, 0.58);
+        }
+
+        .picture-frame-rail {
+            position: absolute;
+            pointer-events: none;
+            z-index: 1;
+            background-repeat: no-repeat, repeat;
+        }
+
+        .picture-frame-rail--top {
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--frame-w);
+            border-radius: 3px 3px 0 0;
+            clip-path: polygon(0 0, 100% 0, calc(100% - var(--frame-w)) 100%, var(--frame-w) 100%);
+            background-image:
+                linear-gradient(180deg,
+                    rgba(255, 232, 194, 0.22) 0%,
+                    rgba(255, 220, 170, 0.08) 18%,
+                    rgba(0, 0, 0, 0) 45%,
+                    rgba(0, 0, 0, 0.14) 78%,
+                    rgba(0, 0, 0, 0.48) 100%),
+                url('images/frame-walnut-h.webp');
+            background-size: 100% 100%, 420px 420px;
+            background-position: 0 0, 0 18%;
+        }
+
+        .picture-frame-rail--bottom {
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: var(--frame-w);
+            border-radius: 0 0 3px 3px;
+            clip-path: polygon(var(--frame-w) 0, calc(100% - var(--frame-w)) 0, 100% 100%, 0 100%);
+            background-image:
+                linear-gradient(0deg,
+                    rgba(0, 0, 0, 0.52) 0%,
+                    rgba(0, 0, 0, 0.22) 22%,
+                    rgba(0, 0, 0, 0.04) 55%,
+                    rgba(255, 224, 178, 0.12) 84%,
+                    rgba(0, 0, 0, 0.34) 100%),
+                url('images/frame-walnut-h.webp');
+            background-size: 100% 100%, 420px 420px;
+            background-position: 0 0, 38% 72%;
+        }
+
+        .picture-frame-rail--left {
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: var(--frame-w);
+            border-radius: 3px 0 0 3px;
+            clip-path: polygon(0 0, 100% var(--frame-w), 100% calc(100% - var(--frame-w)), 0 100%);
+            background-image:
+                linear-gradient(90deg,
+                    rgba(255, 228, 188, 0.16) 0%,
+                    rgba(255, 218, 168, 0.06) 20%,
+                    rgba(0, 0, 0, 0) 50%,
+                    rgba(0, 0, 0, 0.18) 80%,
+                    rgba(0, 0, 0, 0.48) 100%),
+                url('images/frame-walnut-v.webp');
+            background-size: 100% 100%, 420px 420px;
+            background-position: 0 0, 22% 10%;
+        }
+
+        .picture-frame-rail--right {
+            top: 0;
+            bottom: 0;
+            right: 0;
+            width: var(--frame-w);
+            border-radius: 0 3px 3px 0;
+            clip-path: polygon(0 var(--frame-w), 100% 0, 100% 100%, 0 calc(100% - var(--frame-w)));
+            background-image:
+                linear-gradient(270deg,
+                    rgba(0, 0, 0, 0.46) 0%,
+                    rgba(0, 0, 0, 0.18) 22%,
+                    rgba(0, 0, 0, 0.06) 52%,
+                    rgba(255, 222, 176, 0.06) 82%,
+                    rgba(0, 0, 0, 0.36) 100%),
+                url('images/frame-walnut-v.webp');
+            background-size: 100% 100%, 420px 420px;
+            background-position: 0 0, 76% 55%;
         }
 
         /* Subtle brass/gold inner fillet */
         .picture-frame-fillet {
+            position: relative;
+            z-index: 2;
             width: 100%;
             padding: 2px;
             background: linear-gradient(145deg, #d7b77a 0%, #8c6b39 50%, #c9a667 100%);
             box-shadow:
                 inset 0 1px 2px rgba(0, 0, 0, 0.55),
-                0 1px 2px rgba(0, 0, 0, 0.5);
+                0 1px 3px rgba(0, 0, 0, 0.65);
         }
 
         /* Museum archival cotton mat (passe-partout) — fixed dimensions prevent layout shift */
@@ -928,6 +1023,10 @@
             </button>
 
             <div class="picture-frame">
+                <span class="picture-frame-rail picture-frame-rail--top" aria-hidden="true"></span>
+                <span class="picture-frame-rail picture-frame-rail--right" aria-hidden="true"></span>
+                <span class="picture-frame-rail picture-frame-rail--bottom" aria-hidden="true"></span>
+                <span class="picture-frame-rail picture-frame-rail--left" aria-hidden="true"></span>
                 <div class="picture-frame-fillet">
                     <div class="picture-frame-mat">
                         <div class="picture-frame-window">
@@ -1056,6 +1155,26 @@
         (function () {
             const PLACES = [
                 {
+                    id: 'washington',
+                    name: 'Washington',
+                    region: 'United States',
+                    lat: 47.61,
+                    lng: -120.74,
+                    photos: [
+                        { src: 'images/panos/Washington.jpeg', caption: 'Washington' }
+                    ]
+                },
+                {
+                    id: 'olympic',
+                    name: 'Olympic National Park',
+                    region: 'Washington, USA',
+                    lat: 47.80,
+                    lng: -123.60,
+                    photos: [
+                        { src: 'images/panos/Olympic.jpeg', caption: 'Olympic National Park' }
+                    ]
+                },
+                {
                     id: 'oregon',
                     name: 'Oregon',
                     region: 'United States',
@@ -1064,17 +1183,45 @@
                     photos: [
                         { src: 'images/panos/Oregon.jpeg', caption: 'Oregon — I' },
                         { src: 'images/panos/Oregon-2.jpeg', caption: 'Oregon — II' },
-                        { src: 'images/panos/Oregon-3.jpeg', caption: 'Oregon — III' }
+                        { src: 'images/panos/Oregon-3.jpeg', caption: 'Oregon — III' },
+                        { src: 'images/panos/Oregon-4.jpeg', caption: 'Oregon — IV' },
+                        { src: 'images/panos/Oregon-5.jpeg', caption: 'Oregon — V' },
+                        { src: 'images/panos/Oregon-6.jpeg', caption: 'Oregon — VI' },
+                        { src: 'images/panos/Oregon-7.jpeg', caption: 'Oregon — VII' },
+                        { src: 'images/panos/Oregon-8.jpeg', caption: 'Oregon — VIII' }
+                    ]
+                },
+                {
+                    id: 'redwoods',
+                    name: 'Redwoods',
+                    region: 'California, USA',
+                    lat: 41.21,
+                    lng: -124.00,
+                    photos: [
+                        { src: 'images/panos/Redwoods.jpeg', caption: 'Redwoods — I' },
+                        { src: 'images/panos/Redwoods-2.jpeg', caption: 'Redwoods — II' }
+                    ]
+                },
+                {
+                    id: 'yosemite',
+                    name: 'Yosemite',
+                    region: 'California, USA',
+                    lat: 37.86,
+                    lng: -119.54,
+                    photos: [
+                        { src: 'images/panos/Yosemite.jpeg', caption: 'Yosemite' }
                     ]
                 },
                 {
                     id: 'california',
                     name: 'California',
                     region: 'United States',
-                    lat: 37.86,
-                    lng: -119.53,
+                    lat: 36.27,
+                    lng: -121.81,
                     photos: [
-                        { src: 'images/panos/California.jpeg', caption: 'California' }
+                        { src: 'images/panos/California.jpeg', caption: 'California — I' },
+                        { src: 'images/panos/California-2.jpeg', caption: 'California — II' },
+                        { src: 'images/panos/California-3.jpeg', caption: 'California — III' }
                     ]
                 },
                 {
@@ -1088,13 +1235,170 @@
                     ]
                 },
                 {
+                    id: 'san-diego',
+                    name: 'San Diego',
+                    region: 'California, USA',
+                    lat: 32.72,
+                    lng: -117.16,
+                    photos: [
+                        { src: 'images/panos/San-Diego.jpeg', caption: 'San Diego — I' },
+                        { src: 'images/panos/San-Diego-2.jpeg', caption: 'San Diego — II' }
+                    ]
+                },
+                {
+                    id: 'idaho',
+                    name: 'Idaho',
+                    region: 'United States',
+                    lat: 44.07,
+                    lng: -114.74,
+                    photos: [
+                        { src: 'images/panos/Idaho.jpeg', caption: 'Idaho — I' },
+                        { src: 'images/panos/Idaho-2.jpeg', caption: 'Idaho — II' },
+                        { src: 'images/panos/Idaho-3.jpeg', caption: 'Idaho — III' },
+                        { src: 'images/panos/Idaho-4.jpeg', caption: 'Idaho — IV' },
+                        { src: 'images/panos/Idaho-5.jpeg', caption: 'Idaho — V' }
+                    ]
+                },
+                {
+                    id: 'montana',
+                    name: 'Montana',
+                    region: 'United States',
+                    lat: 47.50,
+                    lng: -111.30,
+                    photos: [
+                        { src: 'images/panos/Montana.jpeg', caption: 'Montana — I' },
+                        { src: 'images/panos/Montana-2.jpeg', caption: 'Montana — II' }
+                    ]
+                },
+                {
+                    id: 'wyoming',
+                    name: 'Wyoming',
+                    region: 'United States',
+                    lat: 43.48,
+                    lng: -110.76,
+                    photos: [
+                        { src: 'images/panos/Wyoming.jpeg', caption: 'Wyoming — I' },
+                        { src: 'images/panos/Wyoming-2.jpeg', caption: 'Wyoming — II' },
+                        { src: 'images/panos/Wyoming-3.jpeg', caption: 'Wyoming — III' }
+                    ]
+                },
+                {
+                    id: 'south-dakota',
+                    name: 'South Dakota',
+                    region: 'United States',
+                    lat: 43.85,
+                    lng: -102.34,
+                    photos: [
+                        { src: 'images/panos/South-Dakota.jpeg', caption: 'South Dakota — I' },
+                        { src: 'images/panos/South-Dakota-2.jpeg', caption: 'South Dakota — II' }
+                    ]
+                },
+                {
+                    id: 'utah',
+                    name: 'Utah',
+                    region: 'United States',
+                    lat: 38.57,
+                    lng: -111.09,
+                    photos: [
+                        { src: 'images/panos/Utah.jpeg', caption: 'Utah' }
+                    ]
+                },
+                {
+                    id: 'colorado',
+                    name: 'Colorado',
+                    region: 'United States',
+                    lat: 39.11,
+                    lng: -105.78,
+                    photos: [
+                        { src: 'images/panos/Colorado.jpeg', caption: 'Colorado — I' },
+                        { src: 'images/panos/Colorado-2.jpeg', caption: 'Colorado — II' },
+                        { src: 'images/panos/Colorado-3.jpeg', caption: 'Colorado — III' },
+                        { src: 'images/panos/Colorado-4.jpeg', caption: 'Colorado — IV' },
+                        { src: 'images/panos/Colorado-5.jpeg', caption: 'Colorado — V' }
+                    ]
+                },
+                {
+                    id: 'sedona',
+                    name: 'Sedona',
+                    region: 'Arizona, USA',
+                    lat: 34.87,
+                    lng: -111.76,
+                    photos: [
+                        { src: 'images/panos/Sedona.jpeg', caption: 'Sedona' }
+                    ]
+                },
+                {
+                    id: 'arizona',
+                    name: 'Arizona',
+                    region: 'United States',
+                    lat: 33.45,
+                    lng: -111.94,
+                    photos: [
+                        { src: 'images/panos/Arizona.jpeg', caption: 'Arizona' }
+                    ]
+                },
+                {
+                    id: 'texas',
+                    name: 'Texas',
+                    region: 'United States',
+                    lat: 31.00,
+                    lng: -99.90,
+                    photos: [
+                        { src: 'images/panos/Texas.jpeg', caption: 'Texas' }
+                    ]
+                },
+                {
                     id: 'pennsylvania',
                     name: 'Pennsylvania',
                     region: 'United States',
                     lat: 40.79,
                     lng: -77.86,
                     photos: [
-                        { src: 'images/panos/Pennslyvannia.jpeg', caption: 'Pennsylvania' }
+                        { src: 'images/panos/Pennslyvannia.jpeg', caption: 'Pennsylvania — I' },
+                        { src: 'images/panos/Pennsylvania-2.jpeg', caption: 'Pennsylvania — II' }
+                    ]
+                },
+                {
+                    id: 'marthas-vineyard',
+                    name: "Martha's Vineyard",
+                    region: 'Massachusetts, USA',
+                    lat: 41.39,
+                    lng: -70.64,
+                    photos: [
+                        { src: 'images/panos/Marthas-Vineyard.jpeg', caption: "Martha's Vineyard" }
+                    ]
+                },
+                {
+                    id: 'maine',
+                    name: 'Maine',
+                    region: 'United States',
+                    lat: 44.39,
+                    lng: -68.20,
+                    photos: [
+                        { src: 'images/panos/Maine.jpeg', caption: 'Maine — I' },
+                        { src: 'images/panos/Maine-2.jpeg', caption: 'Maine — II' },
+                        { src: 'images/panos/Maine-3.jpeg', caption: 'Maine — III' },
+                        { src: 'images/panos/Maine-4.jpeg', caption: 'Maine — IV' }
+                    ]
+                },
+                {
+                    id: 'lake-atitlan',
+                    name: 'Lake Atitlán',
+                    region: 'Guatemala',
+                    lat: 14.69,
+                    lng: -91.20,
+                    photos: [
+                        { src: 'images/panos/Lake-Atitlan.jpeg', caption: 'Lake Atitlán' }
+                    ]
+                },
+                {
+                    id: 'peru',
+                    name: 'Peru',
+                    region: 'South America',
+                    lat: -13.16,
+                    lng: -72.54,
+                    photos: [
+                        { src: 'images/panos/Peru.jpeg', caption: 'Peru' }
                     ]
                 },
                 {
@@ -1137,6 +1441,26 @@
                     photos: [
                         { src: 'images/panos/Brazil.jpeg', caption: 'Brazil' }
                     ]
+                },
+                {
+                    id: 'switzerland',
+                    name: 'Switzerland',
+                    region: 'Europe',
+                    lat: 46.56,
+                    lng: 7.98,
+                    photos: [
+                        { src: 'images/panos/Switzerland.jpeg', caption: 'Switzerland' }
+                    ]
+                },
+                {
+                    id: 'india',
+                    name: 'India',
+                    region: 'Asia',
+                    lat: 27.17,
+                    lng: 78.04,
+                    photos: [
+                        { src: 'images/panos/India.jpeg', caption: 'India' }
+                    ]
                 }
             ];
 
@@ -1156,8 +1480,57 @@
             let activePhotoIdx = 0;
             let renderToken = 0;
             let globeControls = null;
+            let focusGlobeOnPlace = null;
             const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             const photoCache = new Map();
+
+            function getPhotoSlug(place, idx) {
+                return idx > 0 ? `${place.id}-${idx + 1}` : place.id;
+            }
+
+            function resolvePhotoParam(raw) {
+                if (!raw) return null;
+                const slug = String(raw).trim().toLowerCase();
+                if (!slug) return null;
+
+                const exact = PLACES.find((p) => p.id === slug);
+                if (exact) return { place: exact, idx: 0 };
+
+                const match = slug.match(/^(.+)-(\d+)$/);
+                if (!match) return null;
+                const place = PLACES.find((p) => p.id === match[1]);
+                const num = parseInt(match[2], 10);
+                if (!place || num < 1 || num > place.photos.length) return null;
+                return { place, idx: num - 1 };
+            }
+
+            function readPhotoParamFromUrl() {
+                try {
+                    const params = new URLSearchParams(window.location.search);
+                    return resolvePhotoParam(params.get('photo'));
+                } catch (_) {
+                    return null;
+                }
+            }
+
+            function syncPhotoUrl(place, idx, push) {
+                try {
+                    const url = new URL(window.location.href);
+                    if (place) {
+                        url.searchParams.set('photo', getPhotoSlug(place, idx));
+                    } else {
+                        url.searchParams.delete('photo');
+                    }
+                    if (url.href === window.location.href) return;
+                    if (push) {
+                        window.history.pushState({ photo: place ? getPhotoSlug(place, idx) : null }, '', url);
+                    } else {
+                        window.history.replaceState({ photo: place ? getPhotoSlug(place, idx) : null }, '', url);
+                    }
+                } catch (_) {
+                    // Ignore history API restrictions (e.g., file:// origins)
+                }
+            }
 
             function preloadPhoto(src) {
                 if (photoCache.has(src)) return photoCache.get(src);
@@ -1203,6 +1576,7 @@
                         dot.addEventListener('click', () => {
                             if (idx === activePhotoIdx) return;
                             activePhotoIdx = idx;
+                            syncPhotoUrl(activePlace, activePhotoIdx, false);
                             renderLightboxPhoto(false);
                         });
                         frameDots.appendChild(dot);
@@ -1248,10 +1622,16 @@
                 }
             }
 
-            function openPlaceLightbox(place) {
+            function openPlaceLightbox(place, startIdx = 0, options = {}) {
+                const { syncUrl = true, pushHistory = true } = options;
+                const wasOpen = lightbox.classList.contains('is-open');
                 activePlace = place;
-                activePhotoIdx = 0;
+                activePhotoIdx = Math.max(0, Math.min(startIdx, place.photos.length - 1));
                 if (globeControls) globeControls.autoRotate = false;
+
+                if (syncUrl) {
+                    syncPhotoUrl(place, activePhotoIdx, pushHistory && !wasOpen);
+                }
 
                 // Preload sibling photos for snappy switching
                 place.photos.forEach((p) => preloadPhoto(p.src));
@@ -1263,8 +1643,12 @@
                 });
             }
 
-            function closeLightbox() {
+            function closeLightbox(options = {}) {
+                const { syncUrl = true } = options;
                 renderToken++;
+                if (syncUrl) {
+                    syncPhotoUrl(null, 0, false);
+                }
                 if (!lightbox.classList.contains('is-open')) return;
                 lightbox.classList.remove('is-open');
                 lightbox.setAttribute('aria-hidden', 'true');
@@ -1275,10 +1659,11 @@
                 if (!activePlace || activePlace.photos.length <= 1) return;
                 const total = activePlace.photos.length;
                 activePhotoIdx = (activePhotoIdx + delta + total) % total;
+                syncPhotoUrl(activePlace, activePhotoIdx, false);
                 renderLightboxPhoto(false);
             }
 
-            frameClose.addEventListener('click', closeLightbox);
+            frameClose.addEventListener('click', () => closeLightbox());
             framePrev.addEventListener('click', () => stepPhoto(-1));
             frameNext.addEventListener('click', () => stepPhoto(1));
 
@@ -1291,6 +1676,16 @@
                 if (e.key === 'Escape') closeLightbox();
                 if (e.key === 'ArrowLeft') stepPhoto(-1);
                 if (e.key === 'ArrowRight') stepPhoto(1);
+            });
+
+            window.addEventListener('popstate', () => {
+                const target = readPhotoParamFromUrl();
+                if (target) {
+                    if (focusGlobeOnPlace) focusGlobeOnPlace(target.place, true);
+                    openPlaceLightbox(target.place, target.idx, { syncUrl: false });
+                } else {
+                    closeLightbox({ syncUrl: false });
+                }
             });
 
             // === 3D Earth Globe (ported from invention-world) ===
@@ -1354,13 +1749,19 @@
                     globe.height(window.innerHeight);
                 }
 
-                function selectPlace(place) {
+                function focusPlace(place, animate = true) {
                     const currentPov = globe.pointOfView();
                     const targetAlt = Math.min(currentPov.altitude || 2.1, 1.65);
                     globe.pointOfView(
                         { lat: place.lat, lng: place.lng, altitude: targetAlt },
-                        reducedMotion ? 0 : 700
+                        animate && !reducedMotion ? 700 : 0
                     );
+                }
+
+                focusGlobeOnPlace = focusPlace;
+
+                function selectPlace(place) {
+                    focusPlace(place, true);
                     openPlaceLightbox(place);
                 }
 
@@ -1516,12 +1917,20 @@
                     })
                     .htmlElementsData(PLACES);
 
-                // Frame the Americas on load so all 8 pins are immediately visible
-                globe.pointOfView({ lat: 4, lng: -86, altitude: startAltitude() }, 0);
+                // Frame deep-linked place if ?photo= is in the URL, otherwise frame the Americas on load
+                const initialTarget = readPhotoParamFromUrl();
+                if (initialTarget) {
+                    globe.pointOfView(
+                        { lat: initialTarget.place.lat, lng: initialTarget.place.lng, altitude: 1.65 },
+                        0
+                    );
+                } else {
+                    globe.pointOfView({ lat: 4, lng: -86, altitude: startAltitude() }, 0);
+                }
 
                 const controls = globe.controls();
                 globeControls = controls;
-                controls.autoRotate = !reducedMotion;
+                controls.autoRotate = !reducedMotion && !initialTarget;
                 controls.autoRotateSpeed = 0.28;
                 controls.enableZoom = true;
                 controls.minDistance = 118;
@@ -1529,6 +1938,10 @@
                 controls.addEventListener('start', () => {
                     controls.autoRotate = false;
                 });
+
+                if (initialTarget) {
+                    openPlaceLightbox(initialTarget.place, initialTarget.idx, { syncUrl: false });
+                }
 
                 globe.onGlobeReady(() => {
                     styleEarthMatte();

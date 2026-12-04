@@ -1,0 +1,2907 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Ethan Eisenhard — Interactive 3D library bookshelf portfolio of companies and side projects.">
+    <meta name="author" content="Ethan Joshua Eisenhard">
+    <meta name="robots" content="index, follow">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <title>Ethan Eisenhard — Portfolio</title>
+
+    <style>
+        :root {
+            --bg: #110d0a;
+            --hud-bg: rgba(20, 15, 11, 0.76);
+            --hud-border: rgba(244, 232, 212, 0.14);
+            --text: #f5efe4;
+            --text-muted: rgba(245, 239, 228, 0.68);
+            --gold: #d4aa6a;
+            --paper: #f7f1e3;
+            --paper-ink: #1e1914;
+            --paper-muted: #5d5246;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        #canvas-wrap {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+        }
+
+        /* === Top Floating HUD === */
+        .hud-top {
+            position: fixed;
+            top: 18px;
+            left: 20px;
+            right: 20px;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            pointer-events: none;
+        }
+
+        .hud-brand,
+        .hud-controls {
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: var(--hud-bg);
+            border: 1px solid var(--hud-border);
+            border-radius: 999px;
+            backdrop-filter: blur(18px) saturate(150%);
+            -webkit-backdrop-filter: blur(18px) saturate(150%);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+        }
+
+        .hud-brand {
+            padding: 6px 14px 6px 8px;
+            text-decoration: none;
+            color: var(--text);
+        }
+
+        .hud-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid rgba(244, 232, 212, 0.25);
+        }
+
+        .hud-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 18px;
+            font-weight: 500;
+            line-height: 1;
+        }
+
+        .hud-sep {
+            color: rgba(245, 239, 228, 0.26);
+        }
+
+        .hud-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .hud-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.18s ease, border-color 0.18s ease;
+            white-space: nowrap;
+        }
+
+        .hud-btn:hover {
+            background: rgba(245, 239, 228, 0.09);
+        }
+
+        .hud-btn--active {
+            background: rgba(212, 170, 106, 0.2);
+            border-color: rgba(212, 170, 106, 0.45);
+            color: #fae6c3;
+        }
+
+        .hud-divider {
+            width: 1px;
+            height: 18px;
+            background: rgba(245, 239, 228, 0.14);
+        }
+
+        /* === Hover Tooltip === */
+        .book-tooltip {
+            position: fixed;
+            z-index: 25;
+            pointer-events: none;
+            padding: 10px 14px;
+            border-radius: 12px;
+            background: rgba(18, 13, 10, 0.88);
+            border: 1px solid rgba(212, 170, 106, 0.34);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48);
+            max-width: 270px;
+            opacity: 0;
+            transform: translate(-50%, calc(-100% - 14px)) scale(0.96);
+            transition: opacity 0.16s ease, transform 0.16s ease;
+        }
+
+        .book-tooltip.is-visible {
+            opacity: 1;
+            transform: translate(-50%, calc(-100% - 18px)) scale(1);
+        }
+
+        .book-tooltip-kicker {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
+            color: var(--gold);
+            margin-bottom: 3px;
+        }
+
+        .book-tooltip-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 20px;
+            font-weight: 600;
+            line-height: 1.1;
+            color: var(--text);
+            margin: 0 0 4px;
+        }
+
+        .book-tooltip-sub {
+            font-size: 12px;
+            line-height: 1.4;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        /* === Bottom Hint === */
+        .hud-hint {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 25;
+            padding: 9px 16px;
+            border-radius: 999px;
+            background: var(--hud-bg);
+            border: 1px solid var(--hud-border);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+            font-size: 12.5px;
+            color: var(--text-muted);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .hud-hint strong {
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .hud-hint.is-hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateX(-50%) translateY(10px);
+        }
+
+        /* === Transparent Overlay Directly Over the Live 3D Open Book === */
+        .reader-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: transparent;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            will-change: opacity;
+        }
+
+        .reader-backdrop.is-open {
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .book-frame {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: transparent;
+        }
+
+        .browser-frame-wrap {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            background: transparent;
+            overflow-y: auto;
+            transition: background-color 0.25s ease;
+        }
+
+        .browser-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+            background: #fff;
+        }
+
+        /* Transparent editorial scroll layer sitting directly on top of the live 3D open book */
+        .site-showcase {
+            position: relative;
+            min-height: 100vh;
+            padding: 56px 28px 128px;
+            background: transparent;
+            color: var(--modal-ink, var(--paper-ink));
+        }
+
+        .site-showcase-inner {
+            width: min(960px, 72vw);
+            max-width: calc(100vw - 56px);
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        /* Crisp 16:10 Desktop Hero Screenshot — scrolls naturally with the text below */
+        .hero-shot-frame {
+            display: block;
+            width: 100%;
+            border-radius: 16px;
+            overflow: hidden;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .hero-shot-img {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            object-fit: cover;
+            object-position: top center;
+            display: block;
+        }
+
+        /* Clean borderless editorial typography directly on the open 3D book page */
+        .site-showcase-copy {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            opacity: 0;
+            transform: translateY(14px);
+            transition: opacity 0.42s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reader-backdrop.is-copy-visible .site-showcase-copy {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .site-showcase-brand-logo {
+            height: 38px;
+            width: auto;
+            max-width: 260px;
+            display: block;
+            align-self: flex-start;
+            object-fit: contain;
+            object-position: left center;
+        }
+
+        .site-showcase-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--modal-muted, var(--paper-muted));
+        }
+
+        .site-showcase-title {
+            margin: 0;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: clamp(42px, 5.5vw, 64px);
+            font-weight: 600;
+            line-height: 0.98;
+            color: var(--modal-ink, var(--paper-ink));
+        }
+
+        .site-showcase-role {
+            font-size: 15.5px;
+            color: var(--modal-muted, var(--paper-muted));
+            margin-top: -16px;
+        }
+
+        .site-showcase-metric {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            padding: 10px 14px;
+            border-radius: 9px;
+            background: var(--modal-pill, rgba(30, 25, 20, 0.06));
+            border-left: 4px solid var(--book-accent, var(--book-cover, #264e4d));
+            color: var(--modal-ink, var(--paper-ink));
+            width: fit-content;
+        }
+
+        .site-showcase-lead {
+            margin: 0;
+            font-size: 18px;
+            line-height: 1.62;
+            color: var(--modal-ink, #2b241d);
+            opacity: 0.92;
+        }
+
+        .site-showcase-card {
+            padding: 26px 28px;
+            border-radius: 14px;
+            background: var(--modal-pill, rgba(255, 255, 255, 0.06));
+            border: 1px solid var(--modal-border, rgba(30, 25, 20, 0.11));
+        }
+
+        .site-showcase-card h3 {
+            margin: 0 0 14px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--modal-muted, var(--paper-muted));
+        }
+
+        .site-showcase-card ul {
+            margin: 0;
+            padding-left: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 15px;
+            line-height: 1.6;
+            color: var(--modal-ink, #2d261f);
+            opacity: 0.92;
+        }
+
+        .site-showcase-cta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Floating Bottom Dock Pill over the Full-Screen Book Website */
+        .book-bottom-bar {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 10px;
+            border-radius: 999px;
+            background: rgba(18, 14, 10, 0.84);
+            border: 1px solid rgba(245, 225, 184, 0.24);
+            backdrop-filter: blur(18px) saturate(160%);
+            -webkit-backdrop-filter: blur(18px) saturate(160%);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42);
+        }
+
+        .book-bar-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 15px;
+            border-radius: 999px;
+            border: 1px solid rgba(245, 239, 228, 0.16);
+            background: rgba(255, 255, 255, 0.06);
+            color: #f7f1e3;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+        }
+
+        .book-bar-btn:hover {
+            background: rgba(255, 255, 255, 0.14);
+            border-color: rgba(245, 225, 184, 0.45);
+        }
+
+        .book-bar-btn--accent {
+            background: #f5efe2;
+            border-color: #f5efe2;
+            color: #1c1610;
+            font-weight: 600;
+        }
+
+        .book-bar-btn--accent:hover {
+            background: #fff;
+            border-color: #fff;
+            transform: translateY(-1px);
+        }
+
+        .browser-close {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            border: 1px solid rgba(30, 25, 20, 0.16);
+            background: rgba(30, 25, 20, 0.05);
+            color: var(--paper-ink);
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background 0.15s ease;
+        }
+
+        .browser-close:hover {
+            background: rgba(180, 48, 42, 0.14);
+        }
+
+        /* === "Read About What I Built" Modal === */
+        .about-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 70;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: rgba(10, 7, 5, 0.68);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.24s ease, visibility 0.24s ease;
+        }
+
+        .about-modal-backdrop.is-open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .about-modal-card {
+            position: relative;
+            width: min(560px, 100%);
+            max-height: 82vh;
+            overflow-y: auto;
+            padding: 28px 28px 24px;
+            border-radius: 16px;
+            background: var(--modal-bg, var(--paper));
+            color: var(--modal-ink, var(--paper-ink));
+            box-shadow:
+                0 28px 80px rgba(0, 0, 0, 0.68),
+                inset 0 0 0 3px var(--book-accent, var(--book-cover, #264e4d));
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+            transform: translateY(14px) scale(0.96);
+            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .about-modal-backdrop.is-open .about-modal-card {
+            transform: translateY(0) scale(1);
+        }
+
+        .about-modal-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .spread-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--modal-muted, var(--paper-muted));
+        }
+
+        .spread-swatch {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            background: var(--book-accent, var(--book-cover, #264e4d));
+        }
+
+        .spread-title {
+            margin: 2px 0 0;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 34px;
+            font-weight: 600;
+            line-height: 1.05;
+            color: var(--modal-ink, var(--paper-ink));
+        }
+
+        .spread-meta {
+            font-size: 13px;
+            color: var(--modal-muted, var(--paper-muted));
+            margin-top: -6px;
+        }
+
+        .spread-metric {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11.5px;
+            padding: 7px 11px;
+            border-radius: 7px;
+            background: var(--modal-pill, rgba(30, 25, 20, 0.06));
+            border-left: 3px solid var(--book-accent, var(--book-cover, #264e4d));
+            color: var(--modal-ink, var(--paper-ink));
+        }
+
+        .spread-summary {
+            margin: 0;
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: var(--modal-ink, #2c251e);
+            opacity: 0.92;
+        }
+
+        .spread-section-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
+            color: var(--modal-muted, var(--paper-muted));
+            margin: 2px 0 -6px;
+        }
+
+        .spread-list {
+            margin: 0;
+            padding-left: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--modal-ink, #352d25);
+            opacity: 0.9;
+        }
+
+        .spread-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .spread-tag {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 5px;
+            background: var(--modal-pill, rgba(30, 25, 20, 0.08));
+            color: var(--modal-ink, #3b3228);
+        }
+
+        .spread-actions {
+            padding-top: 6px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .spread-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 14px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid var(--modal-border, rgba(30, 25, 20, 0.16));
+            background: transparent;
+            color: var(--modal-ink, var(--paper-ink));
+            transition: background 0.15s ease;
+        }
+
+        .spread-btn:hover {
+            background: var(--modal-pill, rgba(30, 25, 20, 0.07));
+        }
+
+        .spread-btn--primary {
+            background: var(--book-accent, var(--book-cover, #264e4d));
+            border-color: transparent;
+            color: var(--book-accent-ink, #fff);
+        }
+
+        .spread-btn--primary:hover {
+            filter: brightness(1.08);
+            background: var(--book-accent, var(--book-cover, #264e4d));
+        }
+
+        /* Loading Screen */
+        .loader {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            background: #100c09;
+            transition: opacity 0.55s ease, visibility 0.55s ease;
+        }
+
+        .loader.is-done {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .loader-ring {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid rgba(212, 170, 106, 0.2);
+            border-top-color: var(--gold);
+            animation: spin 0.85s linear infinite;
+        }
+
+        .loader-text {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 19px;
+            color: var(--text-muted);
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 860px) {
+            .site-showcase {
+                padding: 28px 16px 112px;
+                background:
+                    radial-gradient(circle at 18% 8%, color-mix(in srgb, var(--book-accent, #264e4d) 22%, transparent) 0%, transparent 50%),
+                    radial-gradient(circle at 86% 78%, color-mix(in srgb, var(--book-accent, #264e4d) 14%, transparent) 0%, transparent 48%),
+                    var(--modal-bg, var(--paper));
+            }
+
+            .site-showcase-inner {
+                width: 100%;
+                max-width: 100%;
+                gap: 20px;
+            }
+
+            .book-bottom-bar {
+                bottom: 14px;
+                padding: 6px 8px;
+                gap: 6px;
+                max-width: calc(100vw - 20px);
+            }
+
+            .book-bar-btn {
+                padding: 7px 11px;
+                font-size: 11.5px;
+            }
+
+            .hud-sub,
+            .hud-sep {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="loader" id="loader">
+        <div class="loader-ring"></div>
+        <div class="loader-text">Loading Portfolio…</div>
+    </div>
+
+    <div id="canvas-wrap" aria-label="Interactive 3D portfolio bookcase"></div>
+
+    <!-- Full-Screen Seamless Book Website (fades in directly as camera zooms into the open page) -->
+    <div class="reader-backdrop" id="readerBackdrop" role="dialog" aria-modal="true" aria-label="Open portfolio book">
+        <div class="book-frame" id="bookFrame">
+            <div class="browser-frame-wrap" id="browserFrameWrap"></div>
+
+            <div class="book-bottom-bar">
+                <button type="button" class="book-bar-btn" id="closeBookBarBtn">← Back to Shelf</button>
+                <button type="button" class="book-bar-btn book-bar-btn--accent" id="openAboutBtn">What I Built</button>
+                <a class="book-bar-btn" id="browserExternalLink" href="#" target="_blank" rel="noopener">Open Live Site ↗</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Read About What I Built -->
+    <div class="about-modal-backdrop" id="aboutModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="spreadTitle">
+        <div class="about-modal-card" id="aboutModalCard">
+            <div class="about-modal-head">
+                <div>
+                    <div class="spread-kicker">
+                        <span class="spread-swatch" id="spreadSwatch"></span>
+                        <span id="spreadKicker">Company</span>
+                    </div>
+                    <h2 class="spread-title" id="spreadTitle">beehiiv</h2>
+                </div>
+                <button type="button" class="browser-close" id="closeAboutBtn" aria-label="Close modal">×</button>
+            </div>
+            <div class="spread-meta" id="spreadMeta">Software Developer · Oct 2023 – Present</div>
+            <div class="spread-metric" id="spreadMetric"></div>
+            <p class="spread-summary" id="spreadSummary"></p>
+            <div class="spread-section-title">What I Built</div>
+            <ul class="spread-list" id="spreadList"></ul>
+            <div class="spread-tags" id="spreadTags"></div>
+            <div class="spread-actions" id="spreadActions"></div>
+        </div>
+    </div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+
+        // ============================================================
+        // 1. LIBRARY CATALOG (Top Shelf: Companies, Bottom Shelf: Side Projects)
+        // ============================================================
+        const TOP_SHELF_BOOKS = [
+            {
+                id: 'beehiiv',
+                shelf: 'top',
+                kind: 'Company',
+                name: 'beehiiv',
+                spineLabel: 'BEEHIIV',
+                year: '2023–NOW',
+                role: 'Software Developer · Oct 2023 – Present · Remote',
+                url: 'https://www.beehiiv.com',
+                logo: '../icons/brands/beehiiv.svg',
+                logoMode: 'wordmark',
+                previewImg: '../images/previews/beehiiv.png?v=2',
+                color: '#170f2b',
+                foil: '#ff66b2',
+                accent: '#ff52a8',
+                accentInk: '#ffffff',
+                pageBg: '#0b0716',
+                modalBg: '#140d26',
+                modalInk: '#f7f2ff',
+                modalMuted: 'rgba(247, 242, 255, 0.65)',
+                modalPill: 'rgba(255, 82, 168, 0.14)',
+                modalBorder: 'rgba(255, 102, 178, 0.32)',
+                height: 1.44,
+                thickness: 0.34,
+                metric: '+19% paid conv · -27% mobile TTFB · <1.5s LCP',
+                summary: 'Marketing & growth engineering for the all-in-one newsletter, podcast, and creator platform — architecting high-speed Next.js App Router pages, server-side A/B experimentation, custom GSAP motion, automated Playwright visual QA, and a zero-engineering editorial CMS pipeline.',
+                highlights: [
+                    'AI-Accelerated Engineering: Deployed AI coding agents across the test suite, cron jobs, webhooks, analytics tracking plan, and shared design system — compressing end-to-end feature delivery by ~25%.',
+                    'Architecture & Speed: Led the full Next.js Pages → App Router migration and Mixpanel → Rudderstack cutover, retiring 12,000+ lines of legacy code and cutting mobile TTFB by 27%.',
+                    'Server-Side Growth Experimentation: Shipped 30+ ezbot A/B experiments with server-side predictions across the homepage, pricing, signup, and paid-media funnels — lifting paid conversion 19% and free signups 14%.',
+                    'Zero-Engineering Editorial Pipeline: Built the Blog, Knowledge Base, Podcasts, Author, and Partner publishing stack with a custom KB editor, Algolia search across 1,200+ articles, and full Prismic migration so marketing ships independently.',
+                    'Visual QA & Event Telemetry: Engineered a Playwright visual-regression suite covering 40+ marketing pages alongside the Amplitude / Customer.io / Rudderstack tracking layer behind every CTA, scroll, and form event — cutting regression escapes ~28%.',
+                    'High-Craft Motion: Designed and shipped 25+ custom GSAP scroll, entrance, and hover animations across the homepage, pricing, and feature pages — lifting scroll-to-CTA engagement 23% while holding LCP under 1.5s.'
+                ],
+                tags: ['Next.js App Router', 'TypeScript', 'GSAP', 'Playwright', 'Prismic', 'Algolia', 'Rudderstack', 'Amplitude']
+            },
+            {
+                id: 'buffer',
+                shelf: 'top',
+                kind: 'Company',
+                name: 'Buffer',
+                spineLabel: 'BUFFER',
+                year: '2021–23',
+                role: 'Software Developer · Jul 2021 – Oct 2023 · Remote',
+                url: 'https://buffer.com',
+                logo: '../icons/brands/buffer.svg',
+                logoMode: 'icon',
+                previewImg: '../images/previews/buffer.png?v=3',
+                color: '#1e2c23',
+                foil: '#a8eb7f',
+                accent: '#7cd957',
+                accentInk: '#122015',
+                pageBg: '#f9fbf8',
+                modalBg: '#f6faf4',
+                modalInk: '#17231b',
+                modalMuted: '#536658',
+                modalPill: 'rgba(124, 217, 87, 0.18)',
+                modalBorder: 'rgba(23, 35, 27, 0.16)',
+                height: 1.4,
+                thickness: 0.32,
+                metric: 'Lighthouse 54 → 96 · LCP 4.1s → 1.4s · +17% paid signups',
+                summary: 'Scaled buffer.com for hundreds of thousands of creators and small businesses — leading a Core Web Vitals turnaround, migrating 3,200+ articles without losing a single SEO ranking, building a flicker-free SSR experimentation engine, and shipping a Marketing Examples-featured pricing redesign.',
+                highlights: [
+                    'Zero-SEO-Loss CMS Migration: Scaled buffer.com on Next.js backed by a Ghost headless CMS with 3,200+ posts via a backwards-compatible migration that preserved every URL, redirect, and organic search ranking through cutover.',
+                    'No-Flicker In-House A/B Framework: Built a custom experimentation platform with server-side variant rendering (eliminating client-side layout flash) paired with full-funnel analytics tracking 100% of visitors from first touch to signup.',
+                    'Core Web Vitals Overhaul & Design System: Drove Lighthouse Performance from 54 → 96 and cut LCP from 4.1s → 1.4s while shipping a reusable design system powering 80+ marketing components.',
+                    'Featured Pricing Page Redesign: Designed and built a from-scratch pricing experience applying Harry Dry\'s Marketing Examples copy, social-proof, and layout playbook — lifting paid signup conversion 17% and earning a feature on Marketing Examples.',
+                    'Value-First SEO Engine: Launched the Buffer Social Media Glossary, a free SEO-indexed reference library that grew organic free-tool traffic 28% YoY with zero paid spend.'
+                ],
+                tags: ['Next.js', 'React', 'Ghost Headless CMS', 'SSR A/B Testing', 'Design Systems', 'Core Web Vitals', 'SEO']
+            },
+            {
+                id: 'toll-brothers',
+                shelf: 'top',
+                kind: 'Company',
+                name: 'Toll Brothers',
+                spineLabel: 'TOLL BROTHERS',
+                year: '2017–21',
+                role: 'Software Developer · Jun 2017 – Jul 2021 · Horsham, PA',
+                url: 'https://www.tollbrothers.com',
+                logo: '../icons/brands/tollbrothers.svg',
+                logoMode: 'wordmark',
+                previewImg: '../images/previews/tollbrothers.png?v=2',
+                color: '#0c2340',
+                foil: '#e2be78',
+                accent: '#c99c4e',
+                accentInk: '#ffffff',
+                pageBg: '#121820',
+                modalBg: '#0e223b',
+                modalInk: '#f6f2e8',
+                modalMuted: 'rgba(246, 242, 232, 0.68)',
+                modalPill: 'rgba(226, 190, 120, 0.14)',
+                modalBorder: 'rgba(226, 190, 120, 0.3)',
+                height: 1.46,
+                thickness: 0.36,
+                metric: '200+ pages · Mobile Lighthouse 38 → 91 · +28% lead capture',
+                summary: 'Modernized digital home-buying experiences for Fortune\'s #1 luxury home builder across 200+ community and lifestyle pages — combining WCAG 2.0 AA accessibility, 50+ conversion experiments, shared architecture refactors, and full-stack community apps.',
+                highlights: [
+                    'Performance, Accessibility & Executive Analytics: Modernized cross-browser speed, SEO, and WCAG 2.0 AA accessibility across 200+ community and lifestyle pages (mobile Lighthouse 38 → 91) and built the Adobe Analytics dashboards leadership ran the business on.',
+                    'Component Library & Email Architecture: Refactored the shared component library and Salesforce / AMP Script email templates, retiring 5,000+ lines of legacy code and reclaiming ~30% of cross-team engineering time.',
+                    'High-Velocity Experimentation: Designed and shipped 50+ Optimizely and Dynamic Yield personalization experiments — driving +22% user retention, +28% lead capture, and +18% overall leads.',
+                    'Full-Stack Community Events App: Engineered a full-stack community events calendar from scratch on React, Node.js, and AWS DynamoDB — lifting pre-signup community engagement by 24%.'
+                ],
+                tags: ['React', 'Node.js', 'AWS DynamoDB', 'Optimizely', 'Dynamic Yield', 'WCAG 2.0 AA', 'Adobe Analytics', 'Salesforce AMP']
+            }
+        ];
+
+        const BOTTOM_SHELF_BOOKS = [
+            {
+                id: 'letsplaycards',
+                shelf: 'bottom',
+                kind: 'Side Project',
+                name: 'LetsPlayCards',
+                spineLabel: 'LETSPLAYCARDS',
+                year: '2026',
+                role: 'Creator & Full-Stack Engineer · 2026',
+                url: 'https://letsplaycards.co/',
+                logo: '../icons/brands/letsplaycards.svg',
+                logoMode: 'icon',
+                previewImg: '../images/previews/letsplaycards.png?v=2',
+                embeddable: true,
+                color: '#121b26',
+                foil: '#e8c468',
+                accent: '#e63946',
+                accentInk: '#ffffff',
+                pageBg: '#0c1118',
+                modalBg: '#101822',
+                modalInk: '#f5f1e6',
+                modalMuted: 'rgba(245, 241, 230, 0.65)',
+                modalPill: 'rgba(232, 196, 104, 0.14)',
+                modalBorder: 'rgba(232, 196, 104, 0.3)',
+                height: 1.42,
+                thickness: 0.36,
+                metric: '35+ card games · Edge Durable Objects + WebSockets',
+                summary: 'An instant-play multiplayer 52-card-deck platform built on Cloudflare\'s edge — share a room code and play 35+ classic card games (War, Hearts, Spades, Bridge, Euchre, Blackjack, Texas Hold\'em, Gin Rummy, Cribbage, Solitaire, and more) in real time with friends or AI bots, zero sign-up or downloads required.',
+                highlights: [
+                    'One Durable Object Per Table: Every active card room runs as its own isolated Cloudflare Durable Object holding authoritative live game state (deck, hands, turns) and broadcasting instant state diffs over Durable Object WebSockets with sub-50ms edge latency.',
+                    'Smart Split Persistence: Live decks and hands stay purely in-memory inside each room\'s Durable Object while Cloudflare D1 indexes room codes and metadata — so the lobby resolves and lists games instantly without waking sleeping tables.',
+                    'Pure Functional TypeScript Game Engine: Built an I/O-free, deterministic rules engine (`engine.ts`) handling dealing, drawing, playing, discarding, scoring, and multi-hand series across dozens of games — ported off legacy RPCs for rock-solid testability.',
+                    'Built-In AI Bots & Automated Playtesting: Engineered configurable bot players and an automated playtest runner that sits bots at real tables across every game in the catalog to catch edge-case rule bugs automatically.'
+                ],
+                tags: ['TypeScript', 'Cloudflare Workers', 'Durable Objects', 'WebSockets', 'Cloudflare D1', 'Game Engine', 'AI Bots']
+            },
+            {
+                id: 'partyworld',
+                shelf: 'bottom',
+                kind: 'Side Project',
+                name: 'PartyWorld',
+                spineLabel: 'PARTYWORLD',
+                year: '2026',
+                role: 'Creator & Full-Stack Engineer · 2026',
+                url: 'https://partyworld.cc/',
+                logo: '../icons/brands/partyworld.svg',
+                logoMode: 'icon',
+                previewImg: '../images/previews/partyworld.png?v=3',
+                color: '#231144',
+                foil: '#c89eff',
+                accent: '#9d5cff',
+                accentInk: '#ffffff',
+                pageBg: '#0d0919',
+                modalBg: '#190e33',
+                modalInk: '#f6f2ff',
+                modalMuted: 'rgba(246, 242, 255, 0.66)',
+                modalPill: 'rgba(157, 92, 255, 0.18)',
+                modalBorder: 'rgba(200, 158, 255, 0.32)',
+                height: 1.40,
+                thickness: 0.36,
+                metric: 'Remix 3 + Cloudflare · Native MCP Server + Stripe Ads',
+                summary: 'A map-first group trip & weekend planner paired with a city discovery media platform — combining Zola-style destination search, Luma-quiet private event websites, an AI-native MCP server that lets assistants plan entire trips, and a self-serve Stripe advertiser marketplace.',
+                highlights: [
+                    'Private Invite-Only Weekend Sites: Hosts spin up dedicated weekend hubs with passwordless magic-link sign-in, private RSVP invite links, collaborative spot voting, shared itineraries, housing coordination, and effortless cost splitting.',
+                    'Map-First Public Discover Directory: Curated destination guides across major cities (Nashville, Palm Springs, Miami, Chicago, Denver, New York, London, Mexico City) designed for fast browsing of food, nightlife, music, and day adventures.',
+                    'AI-Native MCP Server (`POST /mcp`): Exposes a full JSON-RPC Model Context Protocol API right from the app — letting any AI assistant list cities, search local spots, build a private weekend site, set the itinerary, add housing, and invite the crew end-to-end.',
+                    'Self-Serve Advertiser Pipeline: Built a complete venue advertising portal with magic-link auth, creative review & approval queue, and instant Stripe checkout so approved local sponsors go live automatically.'
+                ],
+                tags: ['TypeScript', 'Remix 3', 'Cloudflare Workers', 'MCP Server', 'Stripe', 'Magic-Link Auth', 'Maps']
+            }
+        ];
+
+        // ============================================================
+        // 2. SUBTLE WEB AUDIO FOLEY (Wooden slide + page rustle)
+        // ============================================================
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function ensureAudio() {
+            if (!soundEnabled) return null;
+            if (!audioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) audioCtx = new Ctx();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            return audioCtx;
+        }
+
+        function playHoverTick() {
+            const ctx = ensureAudio();
+            if (!ctx) return;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(190, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(120, ctx.currentTime + 0.045);
+            gain.gain.setValueAtTime(0.035, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.05);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.055);
+        }
+
+        function playBookOpenSound() {
+            const ctx = ensureAudio();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            const dur = 1.05;
+
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(320, now);
+            filter.frequency.exponentialRampToValueAtTime(1800, now + dur);
+
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.055, now + dur * 0.78);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + dur + 0.14);
+
+            const osc = ctx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.exponentialRampToValueAtTime(440, now + dur);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + dur + 0.16);
+        }
+
+        function playBookCloseSound() {
+            const ctx = ensureAudio();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            const dur = 0.55;
+
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(1200, now);
+            filter.frequency.exponentialRampToValueAtTime(260, now + dur);
+
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.04, now + 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+            const osc = ctx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(392, now);
+            osc.frequency.exponentialRampToValueAtTime(220, now + dur);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + dur + 0.04);
+        }
+
+        // ============================================================
+        // 3. PROCEDURAL TEXTURES (Walnut Wood, Cloth Spine, Cover, Pages)
+        // ============================================================
+        function createWalnutTexture() {
+            const c = document.createElement('canvas');
+            c.width = 512;
+            c.height = 512;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#3b2517';
+            ctx.fillRect(0, 0, 512, 512);
+            for (let y = 0; y < 512; y += 2) {
+                const wave = Math.sin(y * 0.045) * 6;
+                const v = 54 + Math.sin(y * 0.12 + wave * 0.15) * 11 + (Math.random() - 0.5) * 7;
+                ctx.fillStyle = `rgb(${Math.round(v * 1.25)}, ${Math.round(v * 0.8)}, ${Math.round(v * 0.52)})`;
+                ctx.fillRect(0, y, 512, 2);
+            }
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+        }
+
+        function createPageEdgeTexture() {
+            const c = document.createElement('canvas');
+            c.width = 128;
+            c.height = 512;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#efe6d2';
+            ctx.fillRect(0, 0, 128, 512);
+            for (let x = 0; x < 128; x += 3) {
+                ctx.fillStyle = x % 6 === 0 ? 'rgba(90, 72, 48, 0.18)' : 'rgba(255, 255, 255, 0.25)';
+                ctx.fillRect(x, 0, 1, 512);
+            }
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+        }
+
+        function drawBrandLogo(ctx, id, cx, cy, r, foil, accent) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.fillStyle = foil;
+            ctx.strokeStyle = foil;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            if (id === 'beehiiv') {
+                // Stacked beehive dome emblem (beehiiv brand mark)
+                const bars = [
+                    { y: -r * 0.62, w: r * 0.56, h: r * 0.22 },
+                    { y: -r * 0.26, w: r * 1.05, h: r * 0.24 },
+                    { y: r * 0.12, w: r * 1.24, h: r * 0.24 },
+                    { y: r * 0.50, w: r * 0.92, h: r * 0.22 }
+                ];
+                bars.forEach((b, idx) => {
+                    ctx.fillStyle = idx === 1 ? accent : foil;
+                    ctx.beginPath();
+                    ctx.roundRect(-b.w / 2, b.y - b.h / 2, b.w, b.h, b.h / 2);
+                    ctx.fill();
+                });
+            } else if (id === 'buffer') {
+                // Iconic Buffer 3-stacked isometric diamond layers
+                const drawDiamond = (dy, filled) => {
+                    ctx.beginPath();
+                    ctx.moveTo(0, dy - r * 0.34);
+                    ctx.lineTo(r * 0.86, dy);
+                    ctx.lineTo(0, dy + r * 0.34);
+                    ctx.lineTo(-r * 0.86, dy);
+                    ctx.closePath();
+                    if (filled) ctx.fill();
+                    else { ctx.lineWidth = Math.max(3, r * 0.16); ctx.stroke(); }
+                };
+                ctx.fillStyle = foil;
+                drawDiamond(-r * 0.42, true);
+                ctx.strokeStyle = foil;
+                drawDiamond(0, false);
+                drawDiamond(r * 0.42, false);
+            } else if (id === 'toll-brothers') {
+                // Luxury architectural crest + serif TB monogram
+                ctx.strokeStyle = foil;
+                ctx.lineWidth = Math.max(2.5, r * 0.11);
+                ctx.beginPath();
+                ctx.moveTo(-r * 0.85, -r * 0.28);
+                ctx.lineTo(0, -r * 0.86);
+                ctx.lineTo(r * 0.85, -r * 0.28);
+                ctx.stroke();
+                ctx.fillStyle = foil;
+                ctx.font = `700 ${Math.round(r * 0.95)}px "Cormorant Garamond", Georgia, serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('TB', 0, r * 0.22);
+            } else if (id === 'letsplaycards') {
+                // 4-suit card deck emblem (♥ ♠ ♦ ♣)
+                const s = Math.round(r * 0.82);
+                ctx.font = `600 ${s}px Georgia, serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = accent;
+                ctx.fillText('♥', -r * 0.46, -r * 0.38);
+                ctx.fillText('♦', r * 0.46, r * 0.42);
+                ctx.fillStyle = foil;
+                ctx.fillText('♠', r * 0.46, -r * 0.38);
+                ctx.fillText('♣', -r * 0.46, r * 0.42);
+            } else if (id === 'partyworld') {
+                // Faceted violet disco ball emblem
+                const grad = ctx.createRadialGradient(-r * 0.25, -r * 0.25, r * 0.1, 0, 0, r * 0.85);
+                grad.addColorStop(0, '#ffffff');
+                grad.addColorStop(0.45, foil);
+                grad.addColorStop(1, accent);
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(0, 0, r * 0.8, 0, Math.PI * 2);
+                ctx.fill();
+                // Subtle mirror-tile grid lines
+                ctx.strokeStyle = 'rgba(20, 10, 42, 0.55)';
+                ctx.lineWidth = Math.max(1.5, r * 0.06);
+                ctx.beginPath();
+                ctx.arc(0, 0, r * 0.8, 0, Math.PI * 2);
+                ctx.moveTo(-r * 0.8, 0); ctx.lineTo(r * 0.8, 0);
+                ctx.moveTo(0, -r * 0.8); ctx.lineTo(0, r * 0.8);
+                ctx.ellipse(0, 0, r * 0.42, r * 0.8, 0, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function createSpineTexture(book) {
+            const H = 1024;
+            // Match exact 3D mesh aspect ratio (thickness / height) so lettering & logos are never squashed
+            const W = Math.max(140, Math.round(H * (book.thickness / book.height)));
+            const c = document.createElement('canvas');
+            c.width = W;
+            c.height = H;
+            const ctx = c.getContext('2d');
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.anisotropy = 4;
+
+            function paintSpine(logoImg) {
+                // Base cloth color
+                ctx.fillStyle = book.color;
+                ctx.fillRect(0, 0, W, H);
+
+                // Deterministic subtle woven cloth texture
+                let s = book.id.length * 97 + 13;
+                const rnd = () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
+                for (let i = 0; i < 3200; i++) {
+                    ctx.fillStyle = rnd() > 0.5 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.06)';
+                    ctx.fillRect(rnd() * W, rnd() * H, 2, 2);
+                }
+
+                // Soft cylindrical spine edge shading
+                const grad = ctx.createLinearGradient(0, 0, W, 0);
+                grad.addColorStop(0, 'rgba(0,0,0,0.38)');
+                grad.addColorStop(0.14, 'rgba(255,255,255,0.08)');
+                grad.addColorStop(0.5, 'rgba(255,255,255,0.02)');
+                grad.addColorStop(0.86, 'rgba(0,0,0,0.08)');
+                grad.addColorStop(1, 'rgba(0,0,0,0.42)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, W, H);
+
+                // Decorative foil ribs top & bottom
+                ctx.fillStyle = book.foil;
+                ctx.globalAlpha = 0.78;
+                const margin = Math.round(W * 0.1);
+                [64, 84, 922, 942].forEach((y) => {
+                    ctx.fillRect(margin, y, W - margin * 2, 5);
+                });
+                ctx.globalAlpha = 1;
+
+                if (logoImg && book.logoMode === 'wordmark') {
+                    // Draw the real official SVG wordmark rotated vertically along the spine!
+                    ctx.save();
+                    ctx.translate(W / 2, 485);
+                    ctx.rotate(Math.PI / 2);
+                    const natW = logoImg.naturalWidth || 400;
+                    const natH = logoImg.naturalHeight || 90;
+                    const isBeehiiv = book.id === 'beehiiv';
+                    const maxW = isBeehiiv ? 430 : 530;
+                    const maxH = isBeehiiv ? W * 0.42 : W * 0.54;
+                    const scale = Math.min(maxW / natW, maxH / natH);
+                    const dw = natW * scale;
+                    const dh = natH * scale;
+                    ctx.drawImage(logoImg, -dw / 2, -dh / 2, dw, dh);
+                    ctx.restore();
+                } else {
+                    // Draw the real official square SVG icon at the top crest + crisp spine title
+                    if (logoImg) {
+                        const iconSize = Math.min(82, W * 0.44);
+                        ctx.drawImage(logoImg, W / 2 - iconSize / 2, 168 - iconSize / 2, iconSize, iconSize);
+                    } else {
+                        drawBrandLogo(ctx, book.id, W / 2, 168, Math.min(36, W * 0.17), book.foil, book.accent || book.foil);
+                    }
+
+                    ctx.save();
+                    const isShort = book.spineLabel.length <= 7;
+                    ctx.translate(W / 2, isShort ? 500 : 535);
+                    ctx.rotate(Math.PI / 2);
+                    ctx.fillStyle = book.foil;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    const maxTextWidth = 520;
+                    let fontSize = isShort
+                        ? Math.min(Math.round(W * 0.38), 76)
+                        : Math.min(Math.round(W * 0.32), 56);
+                    ctx.font = `600 ${fontSize}px "Cormorant Garamond", Georgia, serif`;
+                    while (ctx.measureText(book.spineLabel).width > maxTextWidth && fontSize > 26) {
+                        fontSize -= 2;
+                        ctx.font = `600 ${fontSize}px "Cormorant Garamond", Georgia, serif`;
+                    }
+                    ctx.fillText(book.spineLabel, 0, 0);
+                    ctx.restore();
+                }
+
+                // Year / catalog stamp near bottom
+                ctx.fillStyle = book.foil;
+                ctx.globalAlpha = 0.88;
+                const yearSize = Math.min(Math.round(W * 0.14), 24);
+                ctx.font = `500 ${yearSize}px "JetBrains Mono", monospace`;
+                ctx.textAlign = 'center';
+                ctx.fillText(book.year, W / 2, 872);
+                ctx.globalAlpha = 1;
+
+                tex.needsUpdate = true;
+            }
+
+            paintSpine(null);
+
+            if (book.logo) {
+                const img = new Image();
+                img.onload = () => paintSpine(img);
+                img.src = book.logo;
+            }
+
+            return tex;
+        }
+
+        function createCoverTexture(book) {
+            const c = document.createElement('canvas');
+            c.width = 512;
+            c.height = 768;
+            const ctx = c.getContext('2d');
+
+            ctx.fillStyle = book.color;
+            ctx.fillRect(0, 0, 512, 768);
+
+            // Subtle cloth noise
+            for (let i = 0; i < 4500; i++) {
+                ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.05)';
+                ctx.fillRect(Math.random() * 512, Math.random() * 768, 2, 2);
+            }
+
+            // Gold foil border
+            ctx.strokeStyle = book.foil;
+            ctx.lineWidth = 4;
+            ctx.globalAlpha = 0.68;
+            ctx.strokeRect(36, 36, 440, 696);
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(48, 48, 416, 672);
+            ctx.globalAlpha = 1;
+
+            // Kind label
+            ctx.fillStyle = book.foil;
+            ctx.globalAlpha = 0.78;
+            ctx.font = '500 20px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(book.kind.toUpperCase(), 256, 130);
+            ctx.globalAlpha = 1;
+
+            // Brand logo centered above title on the front cover
+            drawBrandLogo(ctx, book.id, 256, 232, 46, book.foil, book.accent || book.foil);
+
+            // Title (wrapped if needed)
+            ctx.fillStyle = book.foil;
+            ctx.font = '600 54px "Cormorant Garamond", Georgia, serif';
+            const words = book.name.split(' ');
+            const lines = [];
+            let cur = '';
+            words.forEach((w) => {
+                const test = cur ? `${cur} ${w}` : w;
+                if (ctx.measureText(test).width > 360 && cur) {
+                    lines.push(cur);
+                    cur = w;
+                } else {
+                    cur = test;
+                }
+            });
+            if (cur) lines.push(cur);
+
+            const startY = 395 - (lines.length - 1) * 32;
+            lines.forEach((line, idx) => {
+                ctx.fillText(line, 256, startY + idx * 62);
+            });
+
+            // Bottom author / year
+            ctx.globalAlpha = 0.75;
+            ctx.font = '400 22px "Cormorant Garamond", Georgia, serif';
+            ctx.fillText('ETHAN EISENHARD · ' + book.year, 256, 650);
+            ctx.globalAlpha = 1;
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.anisotropy = 4;
+            return tex;
+        }
+
+        function createInsidePageTexture(book) {
+            const W = 1024;
+            const H = 1536;
+            const c = document.createElement('canvas');
+            c.width = W;
+            c.height = H;
+            const ctx = c.getContext('2d');
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.anisotropy = 8;
+
+            function paintPage(heroImg) {
+                // Exact matching brand background as .site-showcase
+                ctx.fillStyle = book.modalBg || '#140d26';
+                ctx.fillRect(0, 0, W, H);
+
+                // Subtle top brand radial glow
+                const glow = ctx.createRadialGradient(W * 0.25, H * 0.1, 20, W * 0.25, H * 0.1, W * 0.85);
+                glow.addColorStop(0, (book.accent || book.foil) + '30');
+                glow.addColorStop(1, 'transparent');
+                ctx.fillStyle = glow;
+                ctx.fillRect(0, 0, W, H);
+
+                // Subtle book spine gutter shadow along the left edge
+                const gutter = ctx.createLinearGradient(0, 0, 56, 0);
+                gutter.addColorStop(0, 'rgba(0,0,0,0.42)');
+                gutter.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = gutter;
+                ctx.fillRect(0, 0, 56, H);
+
+                const pad = 74;
+                const frameW = W - pad * 2;
+                const barH = 34;
+                const shotH = Math.round(frameW * (10 / 16));
+                const frameY = 104;
+
+                // Crisp browser frame + real 2x Retina desktop hero screenshot
+                ctx.save();
+                ctx.beginPath();
+                ctx.roundRect(pad, frameY, frameW, barH + shotH, 18);
+                ctx.clip();
+
+                // Browser top chrome bar
+                ctx.fillStyle = '#14161c';
+                ctx.fillRect(pad, frameY, frameW, barH);
+                [0, 1, 2].forEach((d) => {
+                    ctx.fillStyle = 'rgba(255,255,255,0.25)';
+                    ctx.beginPath();
+                    ctx.arc(pad + 20 + d * 18, frameY + barH / 2, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                if (heroImg) {
+                    ctx.drawImage(heroImg, pad, frameY + barH, frameW, shotH);
+                } else {
+                    ctx.fillStyle = book.color;
+                    ctx.fillRect(pad, frameY + barH, frameW, shotH);
+                }
+                ctx.restore();
+
+                // Subtle frame border
+                ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(pad, frameY, frameW, barH + shotH, 18);
+                ctx.stroke();
+
+                // Editorial typography below hero screenshot matching .site-showcase
+                let y = frameY + barH + shotH + 78;
+                const ink = book.modalInk || '#f7f2ff';
+                const muted = book.modalMuted || 'rgba(247,242,255,0.65)';
+
+                // Eyebrow + swatch
+                ctx.fillStyle = book.accent || book.foil;
+                ctx.beginPath();
+                ctx.roundRect(pad, y - 14, 16, 16, 4);
+                ctx.fill();
+                ctx.fillStyle = muted;
+                ctx.font = '500 22px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`${book.kind.toUpperCase()} · ${book.year}`, pad + 30, y);
+
+                // Title
+                y += 76;
+                ctx.fillStyle = ink;
+                ctx.font = '600 72px "Cormorant Garamond", Georgia, serif';
+                ctx.fillText(book.name, pad, y);
+
+                // Role / dates
+                y += 44;
+                ctx.fillStyle = muted;
+                ctx.font = '400 24px "Inter", sans-serif';
+                ctx.fillText(book.role || book.year, pad, y);
+
+                // Metric pill
+                if (book.metric) {
+                    y += 44;
+                    ctx.fillStyle = book.modalPill || 'rgba(255,255,255,0.08)';
+                    ctx.beginPath();
+                    ctx.roundRect(pad, y, frameW * 0.72, 54, 10);
+                    ctx.fill();
+                    ctx.fillStyle = book.accent || book.foil;
+                    ctx.fillRect(pad, y, 6, 54);
+                    ctx.fillStyle = ink;
+                    ctx.font = '500 21px "JetBrains Mono", monospace';
+                    ctx.fillText(book.metric, pad + 22, y + 34);
+                    y += 88;
+                } else {
+                    y += 42;
+                }
+
+                // Wrapped summary lines
+                ctx.fillStyle = ink;
+                ctx.globalAlpha = 0.88;
+                ctx.font = '400 26px "Inter", sans-serif';
+                const words = book.summary.split(' ');
+                let line = '';
+                for (const w of words) {
+                    const test = line ? `${line} ${w}` : w;
+                    if (ctx.measureText(test).width > frameW && line) {
+                        ctx.fillText(line, pad, y);
+                        y += 38;
+                        line = w;
+                        if (y > H - 90) break;
+                    } else {
+                        line = test;
+                    }
+                }
+                if (line && y <= H - 90) ctx.fillText(line, pad, y);
+                ctx.globalAlpha = 1;
+
+                tex.needsUpdate = true;
+            }
+
+            paintPage(null);
+
+            if (book.previewImg) {
+                const img = new Image();
+                img.onload = () => paintPage(img);
+                img.src = book.previewImg;
+            }
+
+            return tex;
+        }
+
+        function createWorldMuralTexture(mode) {
+            const W = 2048;
+            const H = 1024;
+            const c = document.createElement('canvas');
+            c.width = W;
+            c.height = H;
+            const ctx = c.getContext('2d');
+
+            const isGreen = mode === 'green';
+
+            // 1. Painterly base wall wash
+            const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.45, 120, W * 0.5, H * 0.5, W * 0.68);
+            if (isGreen) {
+                bgGrad.addColorStop(0, '#224744');
+                bgGrad.addColorStop(0.55, '#173432');
+                bgGrad.addColorStop(1, '#0d201f');
+            } else {
+                bgGrad.addColorStop(0, '#f7f3ea');
+                bgGrad.addColorStop(0.6, '#ede6d8');
+                bgGrad.addColorStop(1, '#ded4c2');
+            }
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, W, H);
+
+            // 2. Broad painterly oil-wash underpainting strokes
+            const washColors = isGreen
+                ? ['rgba(52, 108, 99, 0.16)', 'rgba(18, 42, 40, 0.22)', 'rgba(196, 152, 92, 0.06)']
+                : ['rgba(208, 194, 168, 0.22)', 'rgba(165, 186, 174, 0.14)', 'rgba(255, 252, 245, 0.32)'];
+
+            let seed = 42;
+            const rand = () => {
+                seed = (seed * 1664525 + 1013904223) % 4294967296;
+                return seed / 4294967296;
+            };
+
+            for (let i = 0; i < 420; i++) {
+                ctx.save();
+                const x = rand() * W;
+                const y = rand() * H;
+                const len = 90 + rand() * 240;
+                const thick = 16 + rand() * 52;
+                ctx.translate(x, y);
+                ctx.rotate((rand() - 0.5) * 0.45);
+                ctx.fillStyle = washColors[Math.floor(rand() * washColors.length)];
+                ctx.beginPath();
+                ctx.ellipse(0, 0, len * 0.5, thick * 0.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // 3. Delicate hand-drawn cartographic graticule (latitude / longitude lines)
+            ctx.strokeStyle = isGreen ? 'rgba(226, 204, 160, 0.085)' : 'rgba(72, 62, 48, 0.08)';
+            ctx.lineWidth = 1.5;
+            for (let gx = 1; gx < 12; gx++) {
+                ctx.beginPath();
+                ctx.moveTo((W / 12) * gx, 40);
+                ctx.lineTo((W / 12) * gx, H - 40);
+                ctx.stroke();
+            }
+            for (let gy = 1; gy < 6; gy++) {
+                ctx.beginPath();
+                ctx.moveTo(40, (H / 6) * gy);
+                ctx.lineTo(W - 40, (H / 6) * gy);
+                ctx.stroke();
+            }
+
+            // 4. Stylized world continents rendered as layered oil-paint polygons + impasto dabs
+            const continents = [
+                // North America
+                [[0.09,0.22],[0.15,0.16],[0.24,0.15],[0.31,0.21],[0.34,0.29],[0.29,0.36],[0.26,0.43],[0.23,0.47],[0.19,0.46],[0.16,0.40],[0.13,0.34],[0.09,0.28]],
+                // Greenland
+                [[0.34,0.11],[0.40,0.09],[0.43,0.15],[0.39,0.21],[0.35,0.18]],
+                // South America
+                [[0.24,0.52],[0.29,0.50],[0.35,0.57],[0.36,0.66],[0.32,0.77],[0.28,0.87],[0.25,0.85],[0.24,0.73],[0.22,0.62]],
+                // Europe
+                [[0.46,0.18],[0.52,0.15],[0.58,0.17],[0.59,0.25],[0.56,0.32],[0.50,0.34],[0.46,0.31],[0.45,0.24]],
+                // Africa
+                [[0.46,0.38],[0.54,0.36],[0.61,0.41],[0.64,0.50],[0.61,0.63],[0.57,0.76],[0.53,0.79],[0.49,0.70],[0.47,0.56],[0.44,0.47]],
+                // Asia
+                [[0.58,0.16],[0.69,0.14],[0.81,0.17],[0.89,0.23],[0.87,0.33],[0.83,0.42],[0.77,0.49],[0.72,0.47],[0.67,0.48],[0.62,0.40],[0.58,0.31]],
+                // Indonesia / Maritime SE Asia
+                [[0.75,0.55],[0.82,0.54],[0.85,0.58],[0.79,0.60]],
+                // Australia
+                [[0.78,0.66],[0.86,0.64],[0.91,0.71],[0.89,0.80],[0.81,0.81],[0.77,0.74]],
+                // Antarctica wash along bottom
+                [[0.15,0.93],[0.35,0.91],[0.58,0.92],[0.82,0.91],[0.90,0.97],[0.12,0.97]]
+            ];
+
+            const landPalette = isGreen
+                ? ['#3f6c61', '#5a826c', '#b48d59', '#8c694a', '#4d776a']
+                : ['#8fa695', '#b99c72', '#c88d6b', '#7b938c', '#a8967a'];
+
+            continents.forEach((pts, idx) => {
+                // Soft watercolor bleed halo
+                ctx.save();
+                ctx.beginPath();
+                pts.forEach(([px, py], i) => {
+                    const x = px * W;
+                    const y = py * H;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else {
+                        const prev = pts[i - 1];
+                        const cx = ((prev[0] + px) * 0.5) * W;
+                        const cy = ((prev[1] + py) * 0.5) * H;
+                        ctx.quadraticCurveTo(prev[0] * W, prev[1] * H, cx, cy);
+                    }
+                });
+                ctx.closePath();
+
+                // Painterly fill
+                ctx.fillStyle = landPalette[idx % landPalette.length];
+                ctx.globalAlpha = isGreen ? 0.52 : 0.42;
+                ctx.fill();
+
+                // Textured brush dabs clipped inside each continent
+                ctx.clip();
+                let minX = W, maxX = 0, minY = H, maxY = 0;
+                pts.forEach(([px, py]) => {
+                    minX = Math.min(minX, px * W);
+                    maxX = Math.max(maxX, px * W);
+                    minY = Math.min(minY, py * H);
+                    maxY = Math.max(maxY, py * H);
+                });
+
+                for (let d = 0; d < 160; d++) {
+                    const dx = minX + rand() * (maxX - minX);
+                    const dy = minY + rand() * (maxY - minY);
+                    const rx = 14 + rand() * 44;
+                    const ry = 6 + rand() * 18;
+                    ctx.save();
+                    ctx.translate(dx, dy);
+                    ctx.rotate((rand() - 0.5) * 1.1);
+                    ctx.fillStyle = landPalette[Math.floor(rand() * landPalette.length)];
+                    ctx.globalAlpha = isGreen ? (0.16 + rand() * 0.22) : (0.14 + rand() * 0.2);
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Subtle gold-ochre coastline highlight
+                ctx.strokeStyle = isGreen ? 'rgba(232, 200, 138, 0.34)' : 'rgba(92, 74, 52, 0.25)';
+                ctx.lineWidth = 3;
+                ctx.globalAlpha = 0.75;
+                ctx.stroke();
+                ctx.restore();
+            });
+
+            // 5. Hand-painted Compass Rose in the lower-left ocean
+            const cx = W * 0.13;
+            const cy = H * 0.75;
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.strokeStyle = isGreen ? 'rgba(232, 200, 138, 0.36)' : 'rgba(84, 70, 52, 0.32)';
+            ctx.fillStyle = isGreen ? 'rgba(232, 200, 138, 0.26)' : 'rgba(84, 70, 52, 0.22)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, 52, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(0, 0, 42, 0, Math.PI * 2);
+            ctx.stroke();
+            for (let a = 0; a < 8; a++) {
+                ctx.save();
+                ctx.rotate((a * Math.PI) / 4);
+                const len = a % 2 === 0 ? 64 : 38;
+                ctx.beginPath();
+                ctx.moveTo(0, -len);
+                ctx.lineTo(8, 0);
+                ctx.lineTo(0, 10);
+                ctx.lineTo(-8, 0);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+            ctx.restore();
+
+            // 6. Fine linen canvas weave grain across the entire mural
+            ctx.fillStyle = isGreen ? 'rgba(255,255,255,0.022)' : 'rgba(60,48,34,0.024)';
+            for (let y = 0; y < H; y += 4) {
+                ctx.fillRect(0, y, W, 1);
+            }
+            for (let x = 0; x < W; x += 4) {
+                ctx.fillRect(x, 0, 1, H);
+            }
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.anisotropy = 4;
+            return tex;
+        }
+
+
+        function createPlaqueTexture(text, plaqueW, plaqueH) {
+            // Exact 1:1 aspect ratio match with 3D plaque geometry — zero vertical squashing
+            const H = 160;
+            const W = Math.round(H * (plaqueW / plaqueH));
+            const c = document.createElement('canvas');
+            c.width = W;
+            c.height = H;
+            const ctx = c.getContext('2d');
+
+            ctx.fillStyle = '#1c150f';
+            ctx.fillRect(0, 0, W, H);
+
+            // Crisp brass frame
+            ctx.strokeStyle = '#d4aa6a';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(10, 10, W - 20, H - 20);
+
+            // Corner rivets
+            ctx.fillStyle = '#d4aa6a';
+            [[24, 24], [W - 24, 24], [24, H - 24], [W - 24, H - 24]].forEach(([rx, ry]) => {
+                ctx.beginPath();
+                ctx.arc(rx, ry, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // High-legibility tracked uppercase label
+            ctx.fillStyle = '#f5e1b8';
+            ctx.font = '600 64px "Inter", -apple-system, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const tracked = text.split('').join('\u2009');
+            ctx.fillText(tracked, W / 2, H / 2 + 2);
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.anisotropy = 4;
+            return tex;
+        }
+
+
+        // ============================================================
+        // 4. THREE.JS FLOATING SHELVES OVER PAINTED WORLD MURAL
+        // ============================================================
+        const canvasWrap = document.getElementById('canvas-wrap');
+        const loaderEl = document.getElementById('loader');
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x132b29);
+
+        const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 50);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.12;
+        canvasWrap.appendChild(renderer.domElement);
+
+        // Gallery lighting
+        const ambient = new THREE.AmbientLight(0xf3e7d5, 0.92);
+        scene.add(ambient);
+
+        const keySpot = new THREE.SpotLight(0xffe0b8, 26, 22, Math.PI / 2.2, 0.65, 1.15);
+        keySpot.position.set(0.6, 4.8, 5.2);
+        keySpot.target.position.set(0, 0.1, -0.4);
+        keySpot.castShadow = true;
+        keySpot.shadow.mapSize.set(2048, 2048);
+        keySpot.shadow.bias = -0.0004;
+        scene.add(keySpot);
+        scene.add(keySpot.target);
+
+        const softFill = new THREE.DirectionalLight(0xcfe4df, 0.72);
+        softFill.position.set(-3.2, 1.8, 3.6);
+        scene.add(softFill);
+
+        // === Full-Planet Realistic Oil Painting Mural Wall (3× seamless wrap — zero edges ever visible) ===
+        const muralLoader = new THREE.TextureLoader();
+        const loadMuralTex = (src) => {
+            const tex = muralLoader.load(src);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.anisotropy = 8;
+            // MirroredRepeatWrapping guarantees zero hard color step at tile edges in both X and Y
+            tex.wrapS = THREE.MirroredRepeatWrapping;
+            tex.wrapT = THREE.MirroredRepeatWrapping;
+            tex.repeat.set(3, 3);
+            tex.offset.set(-1, -1);
+            return tex;
+        };
+
+        const muralTex = loadMuralTex('../images/world-mural-green.jpg');
+
+        const muralWallMat = new THREE.MeshStandardMaterial({
+            map: muralTex,
+            roughness: 0.88,
+            metalness: 0.02
+        });
+        // Base geometry is 3× the single-planet tile (26.7 × 15.0) so center tile is 8.9 × 5.0
+        const muralWall = new THREE.Mesh(new THREE.PlaneGeometry(8.9 * 3, 5.0 * 3), muralWallMat);
+        muralWall.position.set(0, 0.14, -0.68);
+        muralWall.receiveShadow = true;
+        scene.add(muralWall);
+
+        function fitMuralToViewport() {
+            const aspect = window.innerWidth / window.innerHeight;
+            const camZ = aspect < 1.1 ? 8.8 : 6.7;
+            const dist = camZ - muralWall.position.z;
+            const vFov = THREE.MathUtils.degToRad(camera.fov);
+            const visH = 2 * dist * Math.tan(vFov / 2);
+            const visW = visH * aspect;
+            // Size the center planet tile with a slight bleed (+16%) so the 3/4 camera angle never hits a seam
+            const imgAspect = 16 / 9;
+            const targetW = visW * 1.16;
+            const targetH = visH * 1.16;
+            let tileW, tileH;
+            if (targetW / targetH > imgAspect) {
+                tileW = targetW;
+                tileH = targetW / imgAspect;
+            } else {
+                tileH = targetH;
+                tileW = targetH * imgAspect;
+            }
+            muralWall.scale.set(tileW / 8.9, tileH / 5.0, 1);
+        }
+        fitMuralToViewport();
+
+        // === Single Centered Bespoke Solid Walnut Floating Shelf ===
+        const woodTex = muralLoader.load('../images/walnut-wood.jpg');
+        woodTex.colorSpace = THREE.SRGBColorSpace;
+        woodTex.wrapS = THREE.RepeatWrapping;
+        woodTex.wrapT = THREE.RepeatWrapping;
+        woodTex.repeat.set(2.4, 0.85);
+        woodTex.anisotropy = 8;
+
+        const woodMat = new THREE.MeshPhysicalMaterial({
+            map: woodTex,
+            bumpMap: woodTex,
+            bumpScale: 0.012,
+            roughness: 0.46,
+            metalness: 0.04,
+            clearcoat: 0.24,
+            clearcoatRoughness: 0.36
+        });
+        const brassMat = new THREE.MeshStandardMaterial({ color: 0xc99c58, roughness: 0.34, metalness: 0.8 });
+
+        const bookcase = new THREE.Group();
+        scene.add(bookcase);
+
+        const SHELF_W = 5.5;
+        const SHELF_D = 1.12;
+        const SHELF_THICK = 0.17;
+        const SHELF_Y = -0.58;
+
+        // Chamfered solid walnut slab (beveled ExtrudeGeometry profile along X, inset by bevelSize so outer dims match exactly)
+        const shelfShape = new THREE.Shape();
+        const bevel = 0.016;
+        const hd = SHELF_D / 2 - bevel;
+        const ht = SHELF_THICK / 2 - bevel;
+        const r = 0.02;
+        shelfShape.moveTo(-hd, -ht);
+        shelfShape.lineTo(hd - r, -ht);
+        shelfShape.quadraticCurveTo(hd, -ht, hd, -ht + r);
+        shelfShape.lineTo(hd, ht - r);
+        shelfShape.quadraticCurveTo(hd, ht, hd - r, ht);
+        shelfShape.lineTo(-hd, ht);
+        shelfShape.closePath();
+
+        const shelfGeo = new THREE.ExtrudeGeometry(shelfShape, {
+            depth: SHELF_W - 0.04,
+            bevelEnabled: true,
+            bevelThickness: 0.02,
+            bevelSize: 0.016,
+            bevelSegments: 3,
+            curveSegments: 8
+        });
+        // Rotate so extrusion runs along X (-SHELF_W/2 .. +SHELF_W/2) with rounded front lip facing +Z
+        shelfGeo.rotateY(-Math.PI / 2);
+        shelfGeo.translate((SHELF_W - 0.04) / 2, 0, 0);
+
+        const plank = new THREE.Mesh(shelfGeo, woodMat);
+        plank.position.set(0, SHELF_Y, -0.08);
+        plank.castShadow = true;
+        plank.receiveShadow = true;
+        bookcase.add(plank);
+
+        // Sleek brushed-brass floating wall-mount brackets tucked cleanly beneath the shelf
+        [-1.95, 1.95].forEach((bx) => {
+            const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.14, 0.54), brassMat);
+            bracket.position.set(bx, SHELF_Y - SHELF_THICK / 2 - 0.075, -0.32);
+            bracket.castShadow = true;
+            bookcase.add(bracket);
+        });
+
+        // Aligned brass plaques directly beneath Companies (left 3) & Projects (right 2)
+        const companiesPlaque = new THREE.Mesh(
+            new THREE.BoxGeometry(0.92, 0.132, 0.022),
+            new THREE.MeshStandardMaterial({ map: createPlaqueTexture('COMPANIES', 0.92, 0.132), roughness: 0.32, metalness: 0.25 })
+        );
+        companiesPlaque.position.set(-1.26, SHELF_Y, -0.08 + SHELF_D / 2 + 0.022);
+        bookcase.add(companiesPlaque);
+
+        const projectsPlaque = new THREE.Mesh(
+            new THREE.BoxGeometry(0.84, 0.132, 0.022),
+            new THREE.MeshStandardMaterial({ map: createPlaqueTexture('PROJECTS', 0.84, 0.132), roughness: 0.32, metalness: 0.25 })
+        );
+        projectsPlaque.position.set(-0.27, SHELF_Y, -0.08 + SHELF_D / 2 + 0.022);
+        bookcase.add(projectsPlaque);
+
+        // === Stained-Glass Moon & Sun Walnut L-Bookends ===
+        function createStainedGlassTexture(kind) {
+            const W = 512;
+            const H = 768;
+            const c = document.createElement('canvas');
+            c.width = W;
+            c.height = H;
+            const ctx = c.getContext('2d');
+
+            const isMoon = kind === 'moon';
+
+            // Clip to the quarter-arch silhouette (left arch curves top-right -> left; right arch curves top-left -> right)
+            const archPath = () => {
+                ctx.beginPath();
+                if (isMoon) {
+                    ctx.moveTo(W, H);
+                    ctx.lineTo(0, H);
+                    ctx.lineTo(0, H * 0.48);
+                    ctx.quadraticCurveTo(0, 0, W, 0);
+                    ctx.closePath();
+                } else {
+                    ctx.moveTo(0, H);
+                    ctx.lineTo(W, H);
+                    ctx.lineTo(W, H * 0.48);
+                    ctx.quadraticCurveTo(W, 0, 0, 0);
+                    ctx.closePath();
+                }
+            };
+
+            ctx.save();
+            archPath();
+            ctx.clip();
+
+            // 1. Translucent glass base wash
+            const baseGrad = ctx.createLinearGradient(0, 0, W, H);
+            if (isMoon) {
+                baseGrad.addColorStop(0, 'rgba(218, 224, 228, 0.52)');
+                baseGrad.addColorStop(0.5, 'rgba(196, 206, 212, 0.46)');
+                baseGrad.addColorStop(1, 'rgba(225, 228, 226, 0.56)');
+            } else {
+                baseGrad.addColorStop(0, 'rgba(246, 212, 118, 0.66)');
+                baseGrad.addColorStop(0.45, 'rgba(235, 174, 52, 0.72)');
+                baseGrad.addColorStop(1, 'rgba(248, 208, 92, 0.68)');
+            }
+            ctx.fillStyle = baseGrad;
+            ctx.fillRect(0, 0, W, H);
+
+            // 2. Rippled cathedral glass texture
+            let s = isMoon ? 17 : 83;
+            const rnd = () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
+            for (let i = 0; i < 420; i++) {
+                const x = rnd() * W;
+                const y = rnd() * H;
+                const rx = 10 + rnd() * 34;
+                const ry = 4 + rnd() * 14;
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate((rnd() - 0.5) * 1.4);
+                ctx.fillStyle = rnd() > 0.5
+                    ? (isMoon ? 'rgba(255,255,255,0.22)' : 'rgba(255,244,196,0.24)')
+                    : (isMoon ? 'rgba(110,124,132,0.12)' : 'rgba(184,106,18,0.16)');
+                ctx.beginPath();
+                ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            const lead = '#1a1714';
+
+            if (isMoon) {
+                // Background lead-came glass panel divisions
+                ctx.strokeStyle = lead;
+                ctx.lineWidth = 7;
+                [
+                    [[W * 0.56, 0], [W * 0.56, H * 0.14]],
+                    [[W * 0.25, H * 0.16], [W * 0.56, H * 0.14], [W, H * 0.24]],
+                    [[W * 0.14, H * 0.50], [W * 0.35, H * 0.44]],
+                    [[W * 0.52, H * 0.48], [W * 0.52, H * 0.62]],
+                    [[W * 0.28, H * 0.78], [W * 0.28, H]],
+                    [[W * 0.62, H * 0.72], [W * 0.62, H * 0.88]]
+                ].forEach((pts) => {
+                    ctx.beginPath();
+                    pts.forEach(([px, py], i) => i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py));
+                    ctx.stroke();
+                });
+
+                // Opalescent swirling clouds
+                const drawCloud = (pts, alpha) => {
+                    ctx.beginPath();
+                    ctx.moveTo(pts[0][0], pts[0][1]);
+                    for (let i = 1; i + 1 < pts.length; i += 2) {
+                        ctx.quadraticCurveTo(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]);
+                    }
+                    if (pts.length % 2 === 0) {
+                        ctx.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
+                    }
+                    ctx.closePath();
+                    const cg = ctx.createLinearGradient(0, H * 0.5, W, H);
+                    cg.addColorStop(0, `rgba(255, 252, 245, ${alpha})`);
+                    cg.addColorStop(1, `rgba(222, 218, 210, ${alpha})`);
+                    ctx.fillStyle = cg;
+                    ctx.fill();
+                    ctx.strokeStyle = lead;
+                    ctx.lineWidth = 8;
+                    ctx.stroke();
+                };
+
+                drawCloud([[0, H * 0.62], [W * 0.22, H * 0.54], [W * 0.48, H * 0.66], [W * 0.76, H * 0.72], [W, H * 0.60], [W, H * 0.75], [W * 0.65, H * 0.80], [W * 0.25, H * 0.76], [0, H * 0.74]], 0.9);
+                drawCloud([[W * 0.38, H * 0.88], [W * 0.64, H * 0.77], [W, H * 0.82], [W, H], [W * 0.55, H], [W * 0.38, H * 0.94]], 0.92);
+                drawCloud([[W * 0.58, H * 0.46], [W * 0.78, H * 0.38], [W, H * 0.42], [W, H * 0.50], [W * 0.76, H * 0.52], [W * 0.58, H * 0.49]], 0.88);
+
+                // Luminous Milky-Pearl Crescent Moon
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(W * 0.56, H * 0.34, 150, 0.52, Math.PI * 1.68, false);
+                ctx.quadraticCurveTo(W * 0.34, H * 0.34, W * 0.56 + Math.cos(0.52) * 150, H * 0.34 + Math.sin(0.52) * 150);
+                ctx.closePath();
+                const mg = ctx.createRadialGradient(W * 0.42, H * 0.32, 16, W * 0.5, H * 0.34, 160);
+                mg.addColorStop(0, 'rgba(255, 253, 246, 0.96)');
+                mg.addColorStop(1, 'rgba(226, 220, 206, 0.90)');
+                ctx.fillStyle = mg;
+                ctx.fill();
+                ctx.strokeStyle = lead;
+                ctx.lineWidth = 9;
+                ctx.stroke();
+                ctx.restore();
+
+                // Golden 4-point stars
+                const drawStar = (sx, sy, r) => {
+                    ctx.beginPath();
+                    ctx.moveTo(sx, sy - r);
+                    ctx.quadraticCurveTo(sx, sy, sx + r * 0.72, sy);
+                    ctx.quadraticCurveTo(sx, sy, sx, sy + r);
+                    ctx.quadraticCurveTo(sx, sy, sx - r * 0.72, sy);
+                    ctx.quadraticCurveTo(sx, sy, sx, sy - r);
+                    ctx.closePath();
+                    ctx.fillStyle = '#f3cc5a';
+                    ctx.fill();
+                    ctx.strokeStyle = lead;
+                    ctx.lineWidth = 6;
+                    ctx.stroke();
+                };
+                drawStar(W * 0.56, H * 0.14, 34);
+                drawStar(W * 0.70, H * 0.28, 42);
+                drawStar(W * 0.14, H * 0.48, 30);
+                drawStar(W * 0.28, H * 0.86, 36);
+            } else {
+                // SUN PANEL: Glowing amber horizon, sinuous solar rays, and radiant sun disc
+                const cx = W * 0.48;
+                const cy = H * 0.42;
+
+                // Wavy sun rays
+                const rayAngles = [-2.55, -2.0, -1.45, -0.88, -0.32, 0.28, 0.86, 1.52, 2.22, 2.85];
+                rayAngles.forEach((ang, idx) => {
+                    const len = idx % 2 === 0 ? 310 : 250;
+                    const perp = ang + Math.PI / 2;
+                    const x1 = cx + Math.cos(ang) * 76;
+                    const y1 = cy + Math.sin(ang) * 76;
+                    const xm = cx + Math.cos(ang) * (len * 0.55) + Math.cos(perp) * 32;
+                    const ym = cy + Math.sin(ang) * (len * 0.55) + Math.sin(perp) * 32;
+                    const x2 = cx + Math.cos(ang) * len;
+                    const y2 = cy + Math.sin(ang) * len;
+
+                    ctx.beginPath();
+                    ctx.moveTo(x1 + Math.cos(perp) * 24, y1 + Math.sin(perp) * 24);
+                    ctx.quadraticCurveTo(xm + Math.cos(perp) * 14, ym + Math.sin(perp) * 14, x2, y2);
+                    ctx.quadraticCurveTo(xm - Math.cos(perp) * 14, ym - Math.sin(perp) * 14, x1 - Math.cos(perp) * 24, y1 - Math.sin(perp) * 24);
+                    ctx.closePath();
+
+                    ctx.fillStyle = idx % 2 === 0 ? 'rgba(218, 128, 22, 0.88)' : 'rgba(244, 184, 48, 0.84)';
+                    ctx.fill();
+                    ctx.strokeStyle = lead;
+                    ctx.lineWidth = 8;
+                    ctx.stroke();
+
+                    // Outer lead spider lines between rays
+                    ctx.beginPath();
+                    ctx.moveTo(x2, y2);
+                    ctx.lineTo(cx + Math.cos(ang) * 520, cy + Math.sin(ang) * 520);
+                    ctx.strokeStyle = lead;
+                    ctx.lineWidth = 6;
+                    ctx.stroke();
+                });
+
+                // Golden curved horizon at bottom
+                ctx.beginPath();
+                ctx.moveTo(0, H * 0.86);
+                ctx.quadraticCurveTo(W * 0.45, H * 0.76, W, H * 0.90);
+                ctx.lineTo(W, H);
+                ctx.lineTo(0, H);
+                ctx.closePath();
+                ctx.fillStyle = 'rgba(232, 168, 42, 0.78)';
+                ctx.fill();
+                ctx.strokeStyle = lead;
+                ctx.lineWidth = 9;
+                ctx.stroke();
+
+                // Center radiant amber sun disc
+                const sg = ctx.createRadialGradient(cx - 18, cy - 18, 12, cx, cy, 92);
+                sg.addColorStop(0, 'rgba(255, 232, 124, 0.98)');
+                sg.addColorStop(0.65, 'rgba(235, 152, 24, 0.95)');
+                sg.addColorStop(1, 'rgba(196, 108, 14, 0.95)');
+                ctx.beginPath();
+                ctx.arc(cx, cy, 88, 0, Math.PI * 2);
+                ctx.fillStyle = sg;
+                ctx.fill();
+                ctx.strokeStyle = lead;
+                ctx.lineWidth = 10;
+                ctx.stroke();
+            }
+
+            // Outer dark lead border along the arch
+            archPath();
+            ctx.strokeStyle = lead;
+            ctx.lineWidth = 22;
+            ctx.stroke();
+            ctx.restore();
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.anisotropy = 4;
+            return tex;
+        }
+
+
+        function createStainedGlassBookend(kind, innerX) {
+            const isMoon = kind === 'moon';
+            const dir = isMoon ? -1 : 1; // extends outward from the books
+            const group = new THREE.Group();
+            const baseY = SHELF_Y + SHELF_THICK / 2;
+
+            const ARCH_W = 0.68;
+            const ARCH_H = 1.06;
+            const WOOD_D = 0.56;
+            const BASE_H = 0.085;
+            const POST_W = 0.075;
+            const POST_H = 0.96;
+
+            // Rich walnut L-base
+            const baseMesh = new THREE.Mesh(new THREE.BoxGeometry(ARCH_W + POST_W + 0.06, BASE_H, WOOD_D), woodMat);
+            baseMesh.position.set(innerX + dir * ((ARCH_W + POST_W + 0.06) / 2), baseY + BASE_H / 2 + 0.002, -0.04);
+            baseMesh.castShadow = true;
+            baseMesh.receiveShadow = true;
+            group.add(baseMesh);
+
+            // Vertical inner walnut support flush against the books
+            const postMesh = new THREE.Mesh(new THREE.BoxGeometry(POST_W, POST_H, WOOD_D * 0.92), woodMat);
+            postMesh.position.set(innerX + dir * (POST_W / 2), baseY + BASE_H + POST_H / 2, -0.04);
+            postMesh.castShadow = true;
+            postMesh.receiveShadow = true;
+            group.add(postMesh);
+
+            // Quarter-arch stained-glass panel with glossy physical glass sheen
+            const glassTex = createStainedGlassTexture(kind);
+            const glassMat = new THREE.MeshPhysicalMaterial({
+                map: glassTex,
+                transparent: true,
+                alphaTest: 0.04,
+                roughness: 0.16,
+                metalness: 0.05,
+                clearcoat: 1.0,
+                clearcoatRoughness: 0.12,
+                side: THREE.DoubleSide,
+                emissive: new THREE.Color(isMoon ? 0x3b444a : 0x70450a),
+                emissiveIntensity: isMoon ? 0.18 : 0.34
+            });
+
+            const glassPlane = new THREE.Mesh(new THREE.PlaneGeometry(ARCH_W, ARCH_H), glassMat);
+            glassPlane.position.set(innerX + dir * (POST_W + ARCH_W / 2 + 0.008), baseY + BASE_H + ARCH_H / 2 - 0.005, -0.04);
+            group.add(glassPlane);
+
+            return group;
+        }
+
+        // Place Moon (left) and Sun (right) bookends flanking all 5 volumes on the single floating shelf
+        const ALL_SHELF_BOOKS = [...TOP_SHELF_BOOKS, ...BOTTOM_SHELF_BOOKS];
+        const BOOKS_START_X = -1.78;
+        const BOOKS_TOTAL_W = ALL_SHELF_BOOKS.reduce((sum, b) => sum + b.thickness + 0.032, -0.032);
+        const BOOKS_END_X = BOOKS_START_X + BOOKS_TOTAL_W;
+
+        bookcase.add(createStainedGlassBookend('moon', BOOKS_START_X - 0.02));
+        bookcase.add(createStainedGlassBookend('sun', BOOKS_END_X + 0.02));
+
+        // Panoramic Gallery Frame on the right side of the floating shelf (undistorted cover-fit UV!)
+        const FRAME_W = 1.54;
+        const FRAME_H = 0.90;
+        const MAT_W = 1.38;
+        const MAT_H = 0.74;
+        const PHOTO_W = 1.24;
+        const PHOTO_H = 0.60;
+
+        const miniFrame = new THREE.Group();
+        miniFrame.position.set(1.86, SHELF_Y + SHELF_THICK / 2 + FRAME_H / 2 + 0.004, -0.08);
+        miniFrame.rotation.y = -0.10;
+
+        const bookendMat = new THREE.MeshStandardMaterial({ color: 0x26211c, roughness: 0.42, metalness: 0.55 });
+        const miniBorder = new THREE.Mesh(new THREE.BoxGeometry(FRAME_W, FRAME_H, 0.06), bookendMat);
+        miniBorder.castShadow = true;
+        miniFrame.add(miniBorder);
+
+        const miniMatBoard = new THREE.Mesh(
+            new THREE.PlaneGeometry(MAT_W, MAT_H),
+            new THREE.MeshStandardMaterial({ color: 0xf4efe4, roughness: 0.92 })
+        );
+        miniMatBoard.position.z = 0.032;
+        miniFrame.add(miniMatBoard);
+
+        const miniPhotoMat = new THREE.MeshStandardMaterial({ color: 0x26343d, roughness: 0.35 });
+        new THREE.TextureLoader().load('../images/panos/Bolivia-2.jpeg', (tex) => {
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.anisotropy = 4;
+            // Exact object-fit: cover UV math so the panorama is never squashed or stretched
+            const imgAspect = tex.image.width / tex.image.height;
+            const planeAspect = PHOTO_W / PHOTO_H;
+            tex.wrapS = THREE.ClampToEdgeWrapping;
+            tex.wrapT = THREE.ClampToEdgeWrapping;
+            if (imgAspect > planeAspect) {
+                const scaleX = planeAspect / imgAspect;
+                tex.repeat.set(scaleX, 1);
+                tex.offset.set((1 - scaleX) / 2, 0);
+            } else {
+                const scaleY = imgAspect / planeAspect;
+                tex.repeat.set(1, scaleY);
+                tex.offset.set(0, (1 - scaleY) / 2);
+            }
+            miniPhotoMat.map = tex;
+            miniPhotoMat.color.setHex(0xffffff);
+            miniPhotoMat.needsUpdate = true;
+        });
+        const miniPhoto = new THREE.Mesh(new THREE.PlaneGeometry(PHOTO_W, PHOTO_H), miniPhotoMat);
+        miniPhoto.position.z = 0.035;
+        miniFrame.add(miniPhoto);
+        bookcase.add(miniFrame);
+
+        // === Build 3D Books with Spines Facing Out (+Z) ===
+        const pageEdgeTex = createPageEdgeTexture();
+        const pageEdgeMat = new THREE.MeshStandardMaterial({ map: pageEdgeTex, roughness: 0.85 });
+
+        const bookEntries = [];
+        const hitMeshes = [];
+
+        function createBookGradientTexture(book, side = 'right') {
+            const W = 512;
+            const H = 768;
+            const c = document.createElement('canvas');
+            c.width = W;
+            c.height = H;
+            const ctx = c.getContext('2d');
+
+            // Exact same base + dual radial accent glow as .site-showcase
+            ctx.fillStyle = book.modalBg || '#140d26';
+            ctx.fillRect(0, 0, W, H);
+
+            const accent = book.accent || book.foil || '#6db4a8';
+            const g1 = ctx.createRadialGradient(W * 0.18, H * 0.08, 10, W * 0.18, H * 0.08, W * 0.85);
+            g1.addColorStop(0, accent + '36');
+            g1.addColorStop(1, 'transparent');
+            ctx.fillStyle = g1;
+            ctx.fillRect(0, 0, W, H);
+
+            const g2 = ctx.createRadialGradient(W * 0.86, H * 0.78, 10, W * 0.86, H * 0.78, W * 0.75);
+            g2.addColorStop(0, accent + '22');
+            g2.addColorStop(1, 'transparent');
+            ctx.fillStyle = g2;
+            ctx.fillRect(0, 0, W, H);
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+        }
+
+        function buildBookMesh(book, homePos) {
+            const pivot = new THREE.Group();
+            pivot.position.copy(homePos);
+
+            const W = book.thickness;
+            const H = book.height;
+            const D = 0.92; // book depth from spine (+Z) to fore-edge (-Z)
+            const BOARD_T = 0.026; // cover board thickness
+
+            const spineMat = new THREE.MeshStandardMaterial({
+                map: createSpineTexture(book),
+                roughness: 0.62,
+                metalness: 0.08
+            });
+            const coverMat = new THREE.MeshStandardMaterial({
+                map: createCoverTexture(book),
+                roughness: 0.62,
+                metalness: 0.08
+            });
+            const clothMat = new THREE.MeshStandardMaterial({
+                color: new THREE.Color(book.color),
+                roughness: 0.68,
+                metalness: 0.06
+            });
+            const rightPageMat = new THREE.MeshBasicMaterial({
+                map: createBookGradientTexture(book, 'right'),
+                toneMapped: false
+            });
+            const leftPageMat = new THREE.MeshBasicMaterial({
+                map: createBookGradientTexture(book, 'left'),
+                toneMapped: false
+            });
+
+            // 1. Spine strip along +Z
+            const spineMesh = new THREE.Mesh(
+                new THREE.BoxGeometry(W, H, BOARD_T),
+                [clothMat, clothMat, clothMat, clothMat, spineMat, rightPageMat]
+            );
+            spineMesh.position.set(0, 0, D / 2 - BOARD_T / 2);
+            spineMesh.castShadow = true;
+            spineMesh.receiveShadow = true;
+            spineMesh.userData.bookId = book.id;
+            pivot.add(spineMesh);
+
+            // 2. Back cover along -X
+            const backCover = new THREE.Mesh(new THREE.BoxGeometry(BOARD_T, H, D - BOARD_T), clothMat);
+            backCover.position.set(-W / 2 + BOARD_T / 2, 0, -BOARD_T / 2);
+            backCover.castShadow = true;
+            backCover.receiveShadow = true;
+            backCover.userData.bookId = book.id;
+            pivot.add(backCover);
+
+            // 3. Clean brand-colored interior page block (right-hand page on +X face)
+            const pageBlock = new THREE.Mesh(
+                new THREE.BoxGeometry(W - BOARD_T * 2, H - 0.04, D - BOARD_T * 2),
+                [rightPageMat, rightPageMat, pageEdgeMat, pageEdgeMat, rightPageMat, pageEdgeMat]
+            );
+            pageBlock.position.set(0, 0, -BOARD_T / 2);
+            pageBlock.castShadow = true;
+            pageBlock.receiveShadow = true;
+            pageBlock.userData.bookId = book.id;
+            pivot.add(pageBlock);
+
+            // 3B. Razor-sharp full 2880×1800 16:10 hero screenshot with matching rounded corners on the 3D page
+            const HERO_W = 0.78;
+            const HERO_H = HERO_W * (10 / 16); // exact 16:10
+            const heroTex = muralLoader.load(book.previewImg);
+            heroTex.colorSpace = THREE.SRGBColorSpace;
+            heroTex.anisotropy = 8;
+            heroTex.minFilter = THREE.LinearMipmapLinearFilter;
+
+            const hr = 0.015;
+            const hw = HERO_W / 2;
+            const hh = HERO_H / 2;
+            const heroShape = new THREE.Shape();
+            heroShape.moveTo(-hw + hr, -hh);
+            heroShape.lineTo(hw - hr, -hh);
+            heroShape.quadraticCurveTo(hw, -hh, hw, -hh + hr);
+            heroShape.lineTo(hw, hh - hr);
+            heroShape.quadraticCurveTo(hw, hh, hw - hr, hh);
+            heroShape.lineTo(-hw + hr, hh);
+            heroShape.quadraticCurveTo(-hw, hh, -hw, hh - hr);
+            heroShape.lineTo(-hw, -hh + hr);
+            heroShape.quadraticCurveTo(-hw, -hh, -hw + hr, -hh);
+
+            const heroGeo = new THREE.ShapeGeometry(heroShape, 12);
+            // Normalize UVs to 0..1 across (-hw..hw, -hh..hh)
+            const posAttr = heroGeo.attributes.position;
+            const uvArr = new Float32Array(posAttr.count * 2);
+            for (let i = 0; i < posAttr.count; i++) {
+                uvArr[i * 2] = (posAttr.getX(i) + hw) / HERO_W;
+                uvArr[i * 2 + 1] = (posAttr.getY(i) + hh) / HERO_H;
+            }
+            heroGeo.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+
+            const heroPlane = new THREE.Mesh(
+                heroGeo,
+                new THREE.MeshBasicMaterial({ map: heroTex, toneMapped: false })
+            );
+            const heroLocalX = (W - BOARD_T * 2) / 2 + 0.004;
+            const heroLocalY = 0.18;
+            heroPlane.rotation.y = Math.PI / 2;
+            heroPlane.position.set(heroLocalX, heroLocalY, -BOARD_T / 2);
+            heroPlane.userData.bookId = book.id;
+            pivot.add(heroPlane);
+
+            // 4. Hinged Front Cover — pivoted right at the inner fold (W/2 - BOARD_T, D/2 - BOARD_T)
+            // so when open at -180°, its inner face (-X, leftPageMat) aligns FLUSH with the right page!
+            const coverPivot = new THREE.Group();
+            coverPivot.position.set(W / 2 - BOARD_T, 0, D / 2 - BOARD_T);
+
+            const frontCover = new THREE.Mesh(
+                new THREE.BoxGeometry(BOARD_T, H, D - BOARD_T),
+                [coverMat, leftPageMat, clothMat, clothMat, clothMat, clothMat]
+            );
+            frontCover.position.set(BOARD_T / 2, 0, -(D - BOARD_T) / 2);
+            frontCover.castShadow = true;
+            frontCover.receiveShadow = true;
+            frontCover.userData.bookId = book.id;
+            coverPivot.add(frontCover);
+            pivot.add(coverPivot);
+
+            bookcase.add(pivot);
+
+            const entry = {
+                book,
+                pivot,
+                coverPivot,
+                heroPlane,
+                heroLocalX,
+                heroLocalY,
+                heroLocalZ: -BOARD_T / 2,
+                heroW: HERO_W,
+                heroH: HERO_H,
+                homePos: homePos.clone(),
+                homeRot: new THREE.Euler(0, 0, 0),
+                targetPos: homePos.clone(),
+                targetRot: new THREE.Euler(0, 0, 0),
+                targetCoverAngle: 0
+            };
+            bookEntries.push(entry);
+            hitMeshes.push(spineMesh, frontCover, pageBlock, backCover, heroPlane);
+        }
+
+        // Place all 5 books side-by-side on the single floating shelf between Moon & Sun bookends
+        let cursorX = BOOKS_START_X;
+        ALL_SHELF_BOOKS.forEach((book) => {
+            const x = cursorX + book.thickness / 2;
+            const y = SHELF_Y + SHELF_THICK / 2 + book.height / 2 + 0.002;
+            const z = -0.04;
+            buildBookMesh(book, new THREE.Vector3(x, y, z));
+            cursorX += book.thickness + 0.032;
+        });
+
+        // ============================================================
+        // 5. HOVER, 3D COVER-OPEN + FULL-SCREEN ZOOM INTO BOOK WEBSITE
+        // ============================================================
+        const readerBackdrop = document.getElementById('readerBackdrop');
+        const bookFrame = document.getElementById('bookFrame');
+        const browserFrameWrap = document.getElementById('browserFrameWrap');
+        const browserExternalLink = document.getElementById('browserExternalLink');
+        const closeBookBarBtn = document.getElementById('closeBookBarBtn');
+        const openAboutBtn = document.getElementById('openAboutBtn');
+
+        // "What I Built" Modal elements
+        const aboutModalBackdrop = document.getElementById('aboutModalBackdrop');
+        const aboutModalCard = document.getElementById('aboutModalCard');
+        const closeAboutBtn = document.getElementById('closeAboutBtn');
+        const spreadSwatch = document.getElementById('spreadSwatch');
+        const spreadKicker = document.getElementById('spreadKicker');
+        const spreadTitle = document.getElementById('spreadTitle');
+        const spreadMeta = document.getElementById('spreadMeta');
+        const spreadMetric = document.getElementById('spreadMetric');
+        const spreadSummary = document.getElementById('spreadSummary');
+        const spreadList = document.getElementById('spreadList');
+        const spreadTags = document.getElementById('spreadTags');
+        const spreadActions = document.getElementById('spreadActions');
+
+        let hoveredEntry = null;
+        let activeEntry = null;
+        let openT = 0;           // Single continuous timeline: 0 (on shelf) -> 1 (full-screen website)
+        let targetOpenT = 0;     // 1 when opening, 0 when closing
+        let startCamPos = new THREE.Vector3();
+        let startCamTarget = new THREE.Vector3();
+        let startBookPos = new THREE.Vector3();
+
+        const smoothstep = (e0, e1, x) => {
+            const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+            return t * t * (3 - 2 * t);
+        };
+        const easeInOutCubic = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+
+        function populateBookViews(entry) {
+            const { book } = entry;
+            // Keep overlay transparent so the live 3D open book (real crease + real hero) stays untouched behind it!
+            readerBackdrop.style.background = 'transparent';
+            bookFrame.style.background = 'transparent';
+
+            // Apply company brand theme to both the editorial copy card and the "What I Built" modal
+            [bookFrame, aboutModalCard].forEach((el) => {
+                el.style.setProperty('--book-cover', book.color);
+                el.style.setProperty('--book-accent', book.accent || book.foil);
+                el.style.setProperty('--book-accent-ink', book.accentInk || '#ffffff');
+                el.style.setProperty('--modal-bg', book.modalBg || '#f7f1e3');
+                el.style.setProperty('--modal-ink', book.modalInk || '#1e1914');
+                el.style.setProperty('--modal-muted', book.modalMuted || '#5d5246');
+                el.style.setProperty('--modal-pill', book.modalPill || 'rgba(30,25,20,0.08)');
+                el.style.setProperty('--modal-border', book.modalBorder || 'rgba(30,25,20,0.16)');
+            });
+
+            const targetUrl = book.url || book.repo || 'https://github.com/ethaneisenhard';
+            const domain = targetUrl.replace(/^https?:\/\//, '').replace(/\/$/, '');
+            browserExternalLink.href = targetUrl;
+            browserFrameWrap.scrollTop = 0;
+
+            const renderEditorialView = () => {
+                browserFrameWrap.innerHTML = `
+                    <div class="site-showcase">
+                        <div class="site-showcase-inner">
+                            <a class="hero-shot-frame" href="${targetUrl}" target="_blank" rel="noopener" aria-label="Visit ${book.name}">
+                                <img class="hero-shot-img" src="${book.previewImg}" alt="${book.name} desktop hero screenshot">
+                            </a>
+
+                            <div class="site-showcase-copy">
+                                <div class="site-showcase-eyebrow">
+                                    <span class="spread-swatch"></span>
+                                    <span>${book.kind} · ${book.year}</span>
+                                </div>
+                                ${book.logo
+                                    ? (book.logoMode === 'wordmark'
+                                        ? `<img class="site-showcase-brand-logo" src="${book.logo}" alt="${book.name}">`
+                                        : `<div style="display:flex;align-items:center;gap:14px"><img class="site-showcase-brand-logo" style="height:44px;width:44px" src="${book.logo}" alt="${book.name}"><h1 class="site-showcase-title">${book.name}</h1></div>`)
+                                    : `<h1 class="site-showcase-title">${book.name}</h1>`}
+                                <div class="site-showcase-role">${book.role || book.year}</div>
+                                ${book.metric ? `<div class="site-showcase-metric">${book.metric}</div>` : ''}
+                                <p class="site-showcase-lead">${book.summary}</p>
+
+                                <div class="site-showcase-cta">
+                                    <a class="spread-btn spread-btn--primary" href="${targetUrl}" target="_blank" rel="noopener">Visit ${domain} ↗</a>
+                                    ${book.embeddable ? `<button type="button" class="spread-btn" id="playLiveEmbedBtn">Launch Interactive Site Here</button>` : ''}
+                                    ${book.repo ? `<a class="spread-btn" href="${book.repo}" target="_blank" rel="noopener">GitHub Repo ↗</a>` : ''}
+                                </div>
+
+                                <div class="site-showcase-card">
+                                    <h3>What I Built</h3>
+                                    <ul>${(book.highlights || []).map(h => `<li>${h}</li>`).join('')}</ul>
+                                </div>
+
+                                <div class="spread-tags">
+                                    ${(book.tags || []).map(t => `<span class="spread-tag">${t}</span>`).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                const liveBtn = browserFrameWrap.querySelector('#playLiveEmbedBtn');
+                if (liveBtn) {
+                    liveBtn.addEventListener('click', () => {
+                        browserFrameWrap.innerHTML = `
+                            <iframe class="browser-iframe" src="${book.url}" title="${book.name} live website" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+                        `;
+                    });
+                }
+            };
+
+            renderEditorialView();
+
+            // Populate "What I Built" modal
+            spreadSwatch.style.background = book.accent || book.color;
+            spreadKicker.textContent = `${book.kind} · ${book.year}`;
+            spreadTitle.textContent = book.name;
+            spreadMeta.textContent = book.role || book.year;
+            spreadMetric.textContent = book.metric || '';
+            spreadMetric.style.display = book.metric ? 'block' : 'none';
+            spreadSummary.textContent = book.summary;
+
+            spreadList.innerHTML = (book.highlights || []).map(h => `<li>${h}</li>`).join('');
+            spreadTags.innerHTML = (book.tags || []).map(t => `<span class="spread-tag">${t}</span>`).join('');
+
+            const actions = [];
+            if (book.url) {
+                actions.push(`<a class="spread-btn spread-btn--primary" href="${book.url}" target="_blank" rel="noopener">Visit Live Site ↗</a>`);
+            }
+            if (book.repo) {
+                actions.push(`<a class="spread-btn ${book.url ? '' : 'spread-btn--primary'}" href="${book.repo}" target="_blank" rel="noopener">GitHub Repo ↗</a>`);
+            }
+            spreadActions.innerHTML = actions.join('');
+        }
+
+        function selectBook(entry) {
+            if (activeEntry) return;
+            activeEntry = entry;
+            hoveredEntry = null;
+            playBookOpenSound();
+
+            // Snapshot exact starting camera & book positions so the motion has zero initial jump
+            startCamPos.copy(camCurrent);
+            startCamTarget.copy(camTarget);
+            startBookPos.copy(entry.pivot.position);
+
+            // Pre-populate website immediately so it's warm & ready for the seamless cross-fade
+            populateBookViews(entry);
+            targetOpenT = 1;
+        }
+
+        function closeAboutModal() {
+            aboutModalBackdrop.classList.remove('is-open');
+        }
+
+        function closeBookReader() {
+            closeAboutModal();
+            if (!activeEntry) return;
+            browserFrameWrap.scrollTop = 0;
+            activeEntry.heroPlane.visible = true;
+            targetOpenT = 0;
+            playBookCloseSound();
+        }
+
+        openAboutBtn.addEventListener('click', () => aboutModalBackdrop.classList.add('is-open'));
+        closeAboutBtn.addEventListener('click', closeAboutModal);
+        aboutModalBackdrop.addEventListener('click', (e) => {
+            if (e.target === aboutModalBackdrop) closeAboutModal();
+        });
+
+        closeBookBarBtn.addEventListener('click', closeBookReader);
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (aboutModalBackdrop.classList.contains('is-open')) {
+                    closeAboutModal();
+                } else if (activeEntry) {
+                    closeBookReader();
+                }
+            }
+        });
+
+        // ============================================================
+        // 6. POINTER RAYCASTING + GENTLE CAMERA PARALLAX/ORBIT
+        // ============================================================
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+
+        let orbitX = 0;
+        let orbitY = 0;
+        let isDragging = false;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let dragMoved = false;
+
+        function getBaseCameraPos() {
+            const aspect = window.innerWidth / window.innerHeight;
+            if (aspect < 0.9) {
+                // Portrait mobile: center directly on all 5 books (x = -0.85) with subtle 3D elevation
+                const vFov = THREE.MathUtils.degToRad(camera.fov);
+                const desiredSpanW = 2.65;
+                const z = Math.max(6.8, desiredSpanW / (2 * Math.tan(vFov / 2) * aspect));
+                return new THREE.Vector3(-1.15, 0.56, z);
+            }
+            const z = aspect < 1.15 ? 8.1 : 6.65;
+            // Subtle 3/4 gallery perspective from front-left-above so the shelf & books feel unmistakably 3D
+            return new THREE.Vector3(-1.15, 0.72, z);
+        }
+
+        function getBaseCameraTarget() {
+            const aspect = window.innerWidth / window.innerHeight;
+            return aspect < 0.9
+                ? new THREE.Vector3(-0.85, 0.04, 0)
+                : new THREE.Vector3(0.05, -0.02, 0);
+        }
+
+        const camCurrent = getBaseCameraPos().clone();
+        const camTarget = getBaseCameraTarget().clone();
+        camera.position.copy(camCurrent);
+        camera.lookAt(camTarget);
+
+        canvasWrap.addEventListener('pointerdown', (e) => {
+            if (activeEntry) return;
+            isDragging = true;
+            dragMoved = false;
+            dragStartX = e.clientX;
+            dragStartY = e.clientY;
+        });
+
+        window.addEventListener('pointermove', (e) => {
+            if (activeEntry) return;
+
+            if (isDragging) {
+                const dx = e.clientX - dragStartX;
+                const dy = e.clientY - dragStartY;
+                if (Math.hypot(dx, dy) > 5) dragMoved = true;
+                orbitX = THREE.MathUtils.clamp(orbitX - dx * 0.005, -1.65, 1.65);
+                orbitY = THREE.MathUtils.clamp(orbitY + dy * 0.0035, -0.7, 0.85);
+                dragStartX = e.clientX;
+                dragStartY = e.clientY;
+                return;
+            }
+
+            pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+            pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+            raycaster.setFromCamera(pointer, camera);
+            const hits = raycaster.intersectObjects(hitMeshes);
+
+            if (hits.length) {
+                const hitId = hits[0].object.userData.bookId;
+                const found = bookEntries.find(b => b.book.id === hitId);
+                if (found !== hoveredEntry) {
+                    if (hoveredEntry && hoveredEntry !== activeEntry) {
+                        hoveredEntry.targetPos.copy(hoveredEntry.homePos);
+                    }
+                    hoveredEntry = found;
+                    if (hoveredEntry) {
+                        hoveredEntry.targetPos.set(
+                            hoveredEntry.homePos.x,
+                            hoveredEntry.homePos.y + 0.03,
+                            hoveredEntry.homePos.z + 0.28
+                        );
+                        playHoverTick();
+                    }
+                }
+                canvasWrap.style.cursor = 'pointer';
+            } else {
+                if (hoveredEntry && hoveredEntry !== activeEntry) {
+                    hoveredEntry.targetPos.copy(hoveredEntry.homePos);
+                }
+                hoveredEntry = null;
+                canvasWrap.style.cursor = 'grab';
+            }
+        });
+
+        window.addEventListener('pointerup', (e) => {
+            if (!isDragging) return;
+            isDragging = false;
+            if (!dragMoved && !activeEntry) {
+                // Direct raycast on pointerup so single taps on mobile touchscreens open books immediately
+                let picked = hoveredEntry;
+                if (!picked) {
+                    pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+                    pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+                    raycaster.setFromCamera(pointer, camera);
+                    const hits = raycaster.intersectObjects(hitMeshes);
+                    if (hits.length) {
+                        const hitId = hits[0].object.userData.bookId;
+                        picked = bookEntries.find(b => b.book.id === hitId) || null;
+                    }
+                }
+                if (picked) selectBook(picked);
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            fitMuralToViewport();
+        });
+
+        // ============================================================
+        // 7. ANIMATION LOOP — PIXEL-MATCHED ZOOM INTO 3D HERO IMAGE
+        // ============================================================
+        const clock = new THREE.Clock();
+        const OPEN_DURATION = 1.35; // comfortable, fluid pull -> open cover -> pixel-matched zoom into hero
+        const endBookPos = new THREE.Vector3(0.16, 0.14, 2.35);
+        const endCamPos = new THREE.Vector3();
+        const endCamTarget = new THREE.Vector3();
+
+        // Compute exact camera position so the 3D hero plane on the open book aligns pixel-for-pixel
+        // with .hero-shot-frame (width = min(960px, 100vw - 56px), top = 56px, aspect = 16:10)!
+        function computeHeroMatchedCamera(entry) {
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+            const isMobile = vw <= 860;
+            const domW = isMobile ? (vw - 32) : Math.min(960, vw * 0.72, vw - 56);
+            const domH = domW * (10 / 16);
+            const domTop = isMobile ? 28 : 56;
+            const domCenterY = domTop + domH / 2;
+
+            // When book is rotated -90° around Y at endBookPos:
+            // local (heroLocalX, heroLocalY, heroLocalZ) -> world (endBookPos.x - heroLocalZ, endBookPos.y + heroLocalY, endBookPos.z + heroLocalX)
+            const heroWorldX = endBookPos.x - entry.heroLocalZ;
+            const heroWorldY = endBookPos.y + entry.heroLocalY;
+            const heroWorldZ = endBookPos.z + entry.heroLocalX;
+
+            const vFov = THREE.MathUtils.degToRad(camera.fov);
+            const tanHalfV = Math.tan(vFov / 2);
+            // Solve distance so entry.heroH spans exact fraction (domH / vh) of the viewport height
+            const dist = (entry.heroH / (domH / vh)) / (2 * tanHalfV);
+            const visH = 2 * dist * tanHalfV;
+            // Shift camera Y down slightly so the hero sits at exact domTop = 56px instead of vertical center
+            const offsetFracY = (0.5 - domCenterY / vh); // positive when hero is above center
+            const camY = heroWorldY - offsetFracY * visH;
+
+            endCamPos.set(heroWorldX, camY, heroWorldZ + dist);
+            endCamTarget.set(heroWorldX, camY, heroWorldZ);
+
+            // Compute the exact screen-space X pixel of the 3D book's spine crease at the final camera view
+            // Spine edge is at local z = +0.434 -> world X = endBookPos.x - 0.434
+            const spineWorldX = endBookPos.x - 0.434;
+            const visW = visH * (vw / vh);
+            const spineNdcX = (spineWorldX - heroWorldX) / (visW / 2);
+            const spinePx = Math.round((spineNdcX * 0.5 + 0.5) * vw);
+            bookFrame.style.setProperty('--spine-x', `${spinePx}px`);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const dt = Math.min(clock.getDelta(), 0.05);
+            const t = clock.getElapsedTime();
+
+            const base = getBaseCameraPos();
+
+            if (activeEntry) {
+                computeHeroMatchedCamera(activeEntry);
+
+                // Advance continuous openT smoothly toward targetOpenT (1 = open, 0 = closed)
+                if (openT < targetOpenT) {
+                    openT = Math.min(1, openT + dt / OPEN_DURATION);
+                } else if (openT > targetOpenT) {
+                    openT = Math.max(0, openT - dt / (OPEN_DURATION * 0.92));
+                }
+
+                // Physically realistic overlapping curves:
+                // 1) Slide straight out along +Z first so the book completely clears neighbors
+                // 2) Turn toward viewer & swing cover WIDE OPEN while camera is still comfortably back
+                // 3) Back-loaded camera glide lands pixel-for-pixel on the 3D hero image
+                // 4) Hand off seamlessly to DOM hero (same exact pixel rect!) and fade in text below
+                const tOutZ = smoothstep(0.0, 0.46, openT);
+                const tAlignTurn = smoothstep(0.22, 0.52, openT);
+                const tCover = smoothstep(0.28, 0.62, openT);
+                const tCam = Math.pow(easeInOutCubic(openT), 1.85);
+                const tFade = smoothstep(0.84, 1.0, openT);
+
+                const fromPos = targetOpenT === 1 ? startBookPos : activeEntry.homePos;
+                const zEase = 1 - Math.pow(1 - tOutZ, 1.85);
+                activeEntry.pivot.position.set(
+                    THREE.MathUtils.lerp(fromPos.x, endBookPos.x, tAlignTurn),
+                    THREE.MathUtils.lerp(fromPos.y, endBookPos.y, tAlignTurn),
+                    THREE.MathUtils.lerp(fromPos.z, endBookPos.z, zEase)
+                );
+                activeEntry.pivot.rotation.set(0, -Math.PI / 2 * tAlignTurn, 0);
+                activeEntry.coverPivot.rotation.y = -Math.PI * 0.86 * tCover;
+
+                // Camera glides in one continuous arc directly onto the pixel-matched hero plane
+                const restCam = targetOpenT === 1
+                    ? startCamPos
+                    : new THREE.Vector3(base.x + orbitX, base.y + orbitY, base.z);
+                const restTarget = targetOpenT === 1
+                    ? startCamTarget
+                    : getBaseCameraTarget();
+
+                camCurrent.lerpVectors(restCam, endCamPos, tCam);
+                camTarget.lerpVectors(restTarget, endCamTarget, tCam);
+
+                // Seamless handoff to the pixel-matched scrollable DOM hero + borderless text on the live 3D page
+                readerBackdrop.style.opacity = tFade.toFixed(3);
+                activeEntry.heroPlane.visible = tFade < 0.99;
+                if (tFade > 0.01) {
+                    readerBackdrop.classList.add('is-open');
+                } else {
+                    readerBackdrop.classList.remove('is-open');
+                }
+                if (openT >= 0.94 && targetOpenT === 1) {
+                    readerBackdrop.classList.add('is-copy-visible');
+                } else {
+                    readerBackdrop.classList.remove('is-copy-visible');
+                }
+
+                // Cleanly release once reverse animation reaches 0
+                if (targetOpenT === 0 && openT === 0) {
+                    activeEntry.heroPlane.visible = true;
+                    activeEntry.targetPos.copy(activeEntry.homePos);
+                    activeEntry.targetRot.copy(activeEntry.homeRot);
+                    activeEntry.targetCoverAngle = 0;
+                    browserFrameWrap.innerHTML = '';
+                    activeEntry = null;
+                }
+            } else {
+                // Idle floating shelf view with gentle breathing parallax
+                const desiredCam = new THREE.Vector3(
+                    base.x + orbitX + Math.sin(t * 0.32) * 0.05,
+                    base.y + orbitY + Math.cos(t * 0.26) * 0.025,
+                    base.z
+                );
+                const desiredLook = getBaseCameraTarget();
+                camCurrent.lerp(desiredCam, 0.075);
+                camTarget.lerp(desiredLook, 0.075);
+            }
+
+            camera.position.copy(camCurrent);
+            camera.lookAt(camTarget);
+
+            // Smooth hover slide-out for non-active books
+            bookEntries.forEach((entry) => {
+                if (entry === activeEntry) return;
+                entry.pivot.position.lerp(entry.targetPos, 0.14);
+                entry.pivot.rotation.x = THREE.MathUtils.lerp(entry.pivot.rotation.x, entry.targetRot.x, 0.14);
+                entry.pivot.rotation.y = THREE.MathUtils.lerp(entry.pivot.rotation.y, entry.targetRot.y, 0.14);
+                entry.pivot.rotation.z = THREE.MathUtils.lerp(entry.pivot.rotation.z, entry.targetRot.z, 0.14);
+                entry.coverPivot.rotation.y = THREE.MathUtils.lerp(entry.coverPivot.rotation.y, entry.targetCoverAngle, 0.14);
+            });
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        requestAnimationFrame(() => {
+            setTimeout(() => loaderEl.classList.add('is-done'), 300);
+        });
+    </script>
+</body>
+
+</html>

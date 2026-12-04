@@ -15,7 +15,7 @@
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <title>Ethan Joshua Eisenhard</title>
 
     <!-- Twitter Meta Tags -->
@@ -31,11 +31,13 @@
 
     <style>
         :root {
-            --fade-duration: 2000ms;
-            --bg-fade: 1800ms;
-            --accent: #14181f;
+            --space-bg: #070b14;
             --text: #f5f3ee;
             --text-muted: rgba(245, 243, 238, 0.78);
+            --pin-accent: #7c3aed;
+            --pin-hover: #a78bfa;
+            --pin-glow: #c4b5fd;
+            --ocean-glow: #8ec5ff;
         }
 
         * {
@@ -46,95 +48,473 @@
         body {
             margin: 0;
             padding: 0;
-            min-height: 100vh;
+            width: 100%;
+            height: 100%;
+            min-height: 100dvh;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             color: var(--text);
-            background: var(--accent);
-            transition: background-color var(--bg-fade) ease-in-out;
+            background-color: var(--space-bg);
+            background-image: url("assets/globe/night-sky.png");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
             overflow: hidden;
         }
 
         body {
             position: relative;
-            min-height: 100vh;
         }
 
-        /* Background slideshow link - the colored letterbox is provided by body bg */
-        .bg-link {
+        /* === Full-viewport 3D Globe over Space Starfield === */
+        .globe-stage {
             position: fixed;
             inset: 0;
-            display: block;
-            z-index: 0;
-            cursor: pointer;
-            background: transparent;
-        }
-
-        .bg-image {
-            position: absolute;
-            inset: 0;
+            z-index: 1;
             width: 100%;
             height: 100%;
-            object-fit: contain;
-            opacity: 0;
-            transition: opacity var(--fade-duration) ease-in-out;
-            will-change: opacity;
-            user-select: none;
-            -webkit-user-drag: none;
+            background: transparent;
+            overflow: hidden;
         }
 
-        .bg-image.active {
+        .globe-fallback {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background: radial-gradient(
+                circle at 50% 50%,
+                rgba(167, 139, 250, 0.32) 0%,
+                rgba(142, 197, 255, 0.22) 34%,
+                rgba(167, 139, 250, 0.08) 48%,
+                transparent 62%
+            );
+        }
+
+        .globe-map {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            opacity: 0;
+            transition: opacity 700ms ease-out;
+        }
+
+        .globe-map.is-ready {
             opacity: 1;
         }
 
-        /* Location label - top right, subtle */
-        .location-label {
-            position: fixed;
-            top: 22px;
-            right: 24px;
-            z-index: 5;
+        .globe-map,
+        .globe-map > div,
+        .globe-map canvas {
+            background: transparent !important;
+        }
+
+        .globe-map canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+            cursor: grab;
+        }
+
+        .globe-map canvas:active {
+            cursor: grabbing;
+        }
+
+        .globe-map .scene-tooltip {
+            display: none !important;
+        }
+
+        /* === Interactive Globe Pins === */
+        .globe-pin-wrap {
+            position: relative;
+            transform: translate(-50%, -50%);
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .globe-pin {
+            position: relative;
+            width: 16px;
+            height: 16px;
+            padding: 0;
+            border: 2px solid #f3efe6;
+            border-radius: 999px;
+            background: var(--pin-accent);
+            box-shadow:
+                0 0 0 4px rgba(196, 181, 253, 0.55),
+                0 0 14px rgba(196, 181, 253, 0.9);
+            cursor: pointer;
+            pointer-events: auto;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+
+        .globe-pin:hover,
+        .globe-pin:focus-visible {
+            transform: scale(1.38);
+            background: var(--pin-hover);
+            box-shadow:
+                0 0 0 6px rgba(196, 181, 253, 0.65),
+                0 0 22px rgba(196, 181, 253, 1);
+            outline: none;
+        }
+
+        .globe-pin-label {
+            position: absolute;
+            left: 50%;
+            bottom: calc(100% + 10px);
+            transform: translateX(-50%) translateY(4px);
+            white-space: nowrap;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: rgba(11, 16, 28, 0.86);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: var(--text);
             font-family: 'Cormorant Garamond', Georgia, serif;
-            font-size: 13px;
-            letter-spacing: 2.6px;
-            text-transform: uppercase;
-            color: rgba(255, 255, 255, 0.78);
-            text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.8px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
             pointer-events: none;
             opacity: 0;
-            transition: opacity var(--fade-duration) ease-in-out;
-            user-select: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
         }
 
-        .location-label.visible {
+        .globe-pin-label small {
+            font-family: 'Inter', sans-serif;
+            font-size: 10px;
+            letter-spacing: 0.4px;
+            color: rgba(245, 243, 238, 0.68);
+            margin-left: 5px;
+        }
+
+        .globe-pin-wrap:hover .globe-pin-label,
+        .globe-pin-wrap:focus-within .globe-pin-label {
             opacity: 1;
+            transform: translateX(-50%) translateY(0);
         }
 
-        .location-label::before {
-            content: "";
-            display: inline-block;
+        /* === Framed Gallery Lightbox === */
+        .frame-lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(16px, 4vw, 44px);
+            background: rgba(4, 7, 14, 0.76);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.28s ease, visibility 0.28s ease;
+        }
+
+        .frame-lightbox.is-open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .frame-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: min(92vw, 1020px);
+            max-height: 92dvh;
+            transform: translateY(14px) scale(0.96);
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .frame-lightbox.is-open .frame-container {
+            transform: translateY(0) scale(1);
+        }
+
+        /* Sculpted Gallery Picture Frame */
+        .picture-frame {
+            position: relative;
+            width: 100%;
+            padding: clamp(12px, 1.8vw, 20px);
+            border-radius: 4px;
+            background:
+                linear-gradient(135deg, #4b3625 0%, #2b1d13 38%, #1c130c 68%, #3c2a1c 100%);
+            box-shadow:
+                inset 0 1px 1px rgba(255, 232, 198, 0.28),
+                inset 0 -2px 3px rgba(0, 0, 0, 0.75),
+                inset 2px 0 3px rgba(255, 232, 198, 0.12),
+                inset -2px 0 3px rgba(0, 0, 0, 0.65),
+                0 0 0 1px rgba(214, 180, 118, 0.24),
+                0 34px 90px rgba(0, 0, 0, 0.85),
+                0 12px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Subtle brass/gold inner fillet */
+        .picture-frame-fillet {
+            width: 100%;
+            padding: 2px;
+            background: linear-gradient(145deg, #d7b77a 0%, #8c6b39 50%, #c9a667 100%);
+            box-shadow:
+                inset 0 1px 2px rgba(0, 0, 0, 0.55),
+                0 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Museum archival cotton mat (passe-partout) — fixed dimensions prevent layout shift */
+        .picture-frame-mat {
+            position: relative;
+            width: 100%;
+            height: clamp(220px, 54dvh, 520px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(14px, 2.6vw, 32px) clamp(16px, 3vw, 36px);
+            background:
+                radial-gradient(ellipse at 50% 35%, #faf8f2 0%, #efebe0 100%);
+            box-shadow:
+                inset 0 2px 10px rgba(0, 0, 0, 0.22),
+                inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Beveled mat window cutout around the photograph */
+        .picture-frame-window {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            max-width: 100%;
+            max-height: 100%;
+            background: #141210;
+            padding: 2px;
+            box-shadow:
+                inset 0 2px 7px rgba(0, 0, 0, 0.48),
+                0 1px 0 rgba(255, 255, 255, 0.88),
+                0 0 0 1px rgba(120, 108, 92, 0.35);
+            overflow: hidden;
+        }
+
+        .picture-frame-img {
+            display: block;
+            max-width: 100%;
+            max-height: calc(clamp(220px, 54dvh, 520px) - clamp(28px, 5.2vw, 64px) - 4px);
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            user-select: none;
+            -webkit-user-drag: none;
+            opacity: 1;
+            transition: opacity 0.2s ease;
+        }
+
+        .picture-frame-img.is-swapping {
+            opacity: 0;
+        }
+
+        /* Close button floating cleanly outside top-right of frame */
+        .frame-close {
+            position: absolute;
+            top: -16px;
+            right: -16px;
+            z-index: 4;
+            width: 36px;
+            height: 36px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 50%;
+            background: rgba(14, 18, 28, 0.92);
+            color: var(--text);
+            font-size: 22px;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .frame-close svg {
             width: 18px;
-            height: 1px;
-            background: rgba(255, 255, 255, 0.6);
-            vertical-align: middle;
-            margin-right: 10px;
-            margin-bottom: 3px;
+            height: 18px;
+            display: block;
+        }
+
+        .frame-close:hover,
+        .frame-close:focus-visible {
+            background: rgba(34, 42, 60, 0.98);
+            transform: scale(1.08);
+            outline: none;
+        }
+
+        /* Gallery Plaque underneath the frame */
+        .frame-plaque {
+            margin-top: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px 24px;
+            width: 100%;
+            padding: 12px 20px;
+            border-radius: 12px;
+            background: rgba(12, 16, 26, 0.82);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+        }
+
+        .frame-plaque-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .frame-plaque-title {
+            margin: 0;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: clamp(22px, 3vw, 28px);
+            font-weight: 500;
+            letter-spacing: 0.6px;
+            line-height: 1.1;
+            color: var(--text);
+        }
+
+        .frame-plaque-meta {
+            margin: 0;
+            font-size: 12px;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            color: rgba(245, 243, 238, 0.62);
+        }
+
+        .frame-plaque-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .frame-nav-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .frame-nav-group[hidden] {
+            display: none;
+        }
+
+        .frame-nav-btn {
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+        }
+
+        .frame-nav-btn svg {
+            width: 16px;
+            height: 16px;
+            display: block;
+        }
+
+        .frame-nav-btn:hover,
+        .frame-nav-btn:focus-visible {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.45);
+            transform: scale(1.06);
+            outline: none;
+        }
+
+        .frame-counter {
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            min-width: 36px;
+            text-align: center;
+        }
+
+        .frame-dots {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-left: 2px;
+        }
+
+        .frame-dot {
+            width: 7px;
+            height: 7px;
+            padding: 0;
+            border: none;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.28);
+            cursor: pointer;
+            transition: background 0.18s ease, transform 0.18s ease;
+        }
+
+        .frame-dot.is-active {
+            background: var(--pin-accent);
+            transform: scale(1.3);
+        }
+
+        .frame-print-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(244, 184, 96, 0.42);
+            background: rgba(244, 184, 96, 0.12);
+            color: #fae3bd;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.4px;
+            text-decoration: none;
+            transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+        }
+
+        .frame-print-link svg {
+            width: 13px;
+            height: 13px;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .frame-print-link:hover,
+        .frame-print-link:focus-visible {
+            background: rgba(244, 184, 96, 0.24);
+            border-color: rgba(244, 184, 96, 0.72);
+            color: #fff;
+            outline: none;
         }
 
         /* === Mac OS X dock — items sit on a 3D-tilted glass shelf ===
-           All sizing flows from --slot. Dock width = 10.32 × slot
-           (8 icons + 7 gaps at 0.2·slot + 2 paddings at 0.46·slot),
-           so slot = dock_width / 10.32. We pin dock_width to
-           min(92vw, 580px) and the entire dock scales fluidly. */
+           All sizing flows from --slot. Dock width = 11.52 × slot
+           (9 icons + 8 gaps at 0.2·slot + 2 paddings at 0.46·slot),
+           so slot = dock_width / 11.52. We pin dock_width to
+           min(92vw, 648px) and the entire dock scales fluidly. */
         .dock {
-            --dock-w: min(92vw, 580px);
-            --slot: calc(var(--dock-w) / 10.32);
+            --dock-w: min(92vw, 648px);
+            --slot: calc(var(--dock-w) / 11.52);
 
             position: fixed;
             left: 50%;
             bottom: max(20px, calc(var(--slot) * 0.55));
             transform: translateX(-50%);
-            /* Enables the 3D perspective for the tilted shelf below */
             perspective: 1200px;
-            z-index: 4;
+            z-index: 10;
             max-width: calc(100vw - 24px);
             display: flex;
             align-items: center;
@@ -143,8 +523,6 @@
             color: var(--text);
         }
 
-        /* The actual 3D-rotated glass shelf the items rest on
-           (technique borrowed from jackharner's OS X codepen) */
         .dock::before {
             content: "";
             position: absolute;
@@ -168,7 +546,6 @@
             z-index: -1;
         }
 
-        /* Soft contact shadow on the "floor" beneath the dock */
         .dock::after {
             content: "";
             position: absolute;
@@ -184,7 +561,6 @@
             z-index: -2;
         }
 
-        /* A single dock item slot — sized fluidly from --slot */
         .dock-item {
             position: relative;
             width: var(--slot);
@@ -192,8 +568,6 @@
             flex-shrink: 0;
         }
 
-        /* The actual button/link inside each slot
-           (this is what gets the magnify, jump, and reflection) */
         .dock-button {
             display: flex;
             align-items: center;
@@ -208,7 +582,6 @@
             overflow: hidden;
             transform-origin: bottom center;
             transition: transform 0.22s ease, filter 0.22s ease;
-            /* Faint glass-shelf reflection - just a hint, not a full mirror */
             -webkit-box-reflect: below 0 linear-gradient(transparent 80%, rgba(255, 255, 255, 0.14));
         }
 
@@ -218,14 +591,11 @@
             display: block;
         }
 
-        /* Profile photo fills the whole tile, cover-cropped */
         .dock-button--photo {
             padding: 0;
             background: #1c1f23;
         }
 
-        /* Higher-specificity selector so the responsive `.dock-button img`
-           sizes don't shrink the profile photo back into a small circle */
         .dock-button.dock-button--photo img {
             width: 100%;
             height: 100%;
@@ -233,7 +603,6 @@
             border-radius: inherit;
         }
 
-        /* Brand colors per app, like a real macOS dock */
         .dock-button[data-app="instagram"] {
             background: radial-gradient(circle at 30% 110%,
                     #ffd776 0%, #ff7d4d 18%, #ee2864 38%, #d22b8c 60%, #8c3aaa 100%);
@@ -263,7 +632,10 @@
             background: linear-gradient(180deg, #1ed760 0%, #169e46 100%);
         }
 
-        /* macOS-style magnify on hover/focus - keep brand color, add lift + brightness */
+        .dock-button[data-app="portfolio"] {
+            background: linear-gradient(180deg, #2f6b66 0%, #183d3a 100%);
+        }
+
         .dock-button:hover,
         .dock-button:focus-visible {
             transform: translateY(-9px) scale(1.22);
@@ -271,7 +643,6 @@
             outline: none;
         }
 
-        /* Click bounce - mac dock app launch animation */
         .dock-button.jumping {
             animation: dockJump 600ms cubic-bezier(0.4, 0.01, 0.6, 0.99);
         }
@@ -291,22 +662,21 @@
             width: max-content;
             max-width: min(360px, calc(100vw - 32px));
             padding: 14px 18px;
-            background: rgba(15, 18, 24, 0.72);
+            background: rgba(15, 18, 24, 0.78);
             border: 1px solid rgba(255, 255, 255, 0.14);
             border-radius: 14px;
             backdrop-filter: blur(22px) saturate(180%);
             -webkit-backdrop-filter: blur(22px) saturate(180%);
-            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4);
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
             color: var(--text);
             text-align: left;
             opacity: 0;
             visibility: hidden;
             transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
             pointer-events: none;
-            z-index: 10;
+            z-index: 15;
         }
 
-        /* Little caret pointing down to the icon */
         .dock-tooltip::after {
             content: "";
             position: absolute;
@@ -317,7 +687,7 @@
             height: 0;
             border-left: 7px solid transparent;
             border-right: 7px solid transparent;
-            border-top: 8px solid rgba(15, 18, 24, 0.72);
+            border-top: 8px solid rgba(15, 18, 24, 0.78);
         }
 
         .dock-tooltip-name {
@@ -337,7 +707,6 @@
             margin: 0;
         }
 
-        /* Show tooltip on hover/focus of profile slot (desktop only) */
         .dock-profile--desktop:hover .dock-tooltip,
         .dock-profile--desktop:focus-within .dock-tooltip {
             opacity: 1;
@@ -345,7 +714,6 @@
             transform: translateX(-50%) translateY(0);
         }
 
-        /* Desktop / mobile profile swap */
         .dock-profile--mobile {
             display: none;
         }
@@ -357,6 +725,24 @@
 
             .dock-profile--mobile {
                 display: block;
+            }
+
+            .frame-close {
+                top: -12px;
+                right: -10px;
+                width: 32px;
+                height: 32px;
+                font-size: 20px;
+            }
+
+            .frame-plaque {
+                padding: 10px 14px;
+                gap: 10px;
+            }
+
+            .frame-print-link {
+                width: 100%;
+                justify-content: center;
             }
         }
 
@@ -455,29 +841,13 @@
             background: rgba(255, 255, 255, 0.2);
         }
 
-        /* Mobile tweaks — only the location label needs adjusting now;
-           the dock itself scales fluidly via --slot above, so no
-           per-breakpoint resizing required. */
-        @media screen and (max-width: 640px) {
-            .location-label {
-                top: 16px;
-                right: 16px;
-                font-size: 11px;
-                letter-spacing: 2px;
-            }
-
-            .location-label::before {
-                width: 12px;
-                margin-right: 8px;
-            }
-        }
-
         @media (prefers-reduced-motion: reduce) {
-
-            html,
-            body,
-            .bg-image,
-            .location-label {
+            .globe-map,
+            .frame-lightbox,
+            .frame-container,
+            .picture-frame-img,
+            .globe-pin,
+            .globe-pin-label {
                 transition: none;
             }
         }
@@ -485,13 +855,63 @@
 </head>
 
 <body>
-    <a class="bg-link" id="bgLink" href="https://digital-air-media.printful.me/" target="_blank" rel="noopener"
-        aria-label="Shop fine-art prints from these locations">
-        <img class="bg-image" id="bgA" alt="">
-        <img class="bg-image" id="bgB" alt="">
-    </a>
+    <!-- Full-viewport 3D Earth Globe suspended in space -->
+    <main class="globe-stage" aria-label="Interactive world globe with photography locations">
+        <div class="globe-fallback" aria-hidden="true"></div>
+        <div class="globe-map" id="globeMap" aria-label="Drag to spin. Scroll to zoom. Click a pin to view framed photos."></div>
+    </main>
 
-    <div class="location-label" id="locationLabel" aria-hidden="true"></div>
+    <!-- Framed Gallery Lightbox -->
+    <div class="frame-lightbox" id="frameLightbox" role="dialog" aria-modal="true" aria-labelledby="frameTitle" aria-hidden="true">
+        <div class="frame-container">
+            <button type="button" class="frame-close" id="frameClose" aria-label="Close framed photo">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                </svg>
+            </button>
+
+            <div class="picture-frame">
+                <div class="picture-frame-fillet">
+                    <div class="picture-frame-mat">
+                        <div class="picture-frame-window">
+                            <img class="picture-frame-img" id="frameImg" src="" alt="">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="frame-plaque">
+                <div class="frame-plaque-info">
+                    <h2 class="frame-plaque-title" id="frameTitle">Location</h2>
+                    <p class="frame-plaque-meta" id="frameMeta"></p>
+                </div>
+
+                <div class="frame-plaque-controls">
+                    <div class="frame-nav-group" id="frameNavGroup" hidden>
+                        <button type="button" class="frame-nav-btn" id="framePrev" aria-label="Previous photo from this place">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+                            </svg>
+                        </button>
+                        <span class="frame-counter" id="frameCounter">1 / 1</span>
+                        <button type="button" class="frame-nav-btn" id="frameNext" aria-label="Next photo from this place">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                            </svg>
+                        </button>
+                        <div class="frame-dots" id="frameDots" aria-label="Select photo"></div>
+                    </div>
+
+                    <a class="frame-print-link" href="https://digital-air-media.printful.me/" target="_blank" rel="noopener">
+                        <span>Shop Prints</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 19.5 15-15m0 0H8.25m11.25 0v11.25" />
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <nav class="dock" aria-label="About and links">
         <!-- Desktop: profile icon with hover tooltip -->
@@ -513,6 +933,11 @@
             </a>
         </div>
 
+        <div class="dock-item">
+            <a class="dock-button" data-app="portfolio" href="/portfolio/" aria-label="Portfolio">
+                <img src="icons/portfolio.svg" alt="">
+            </a>
+        </div>
         <div class="dock-item">
             <a class="dock-button" data-app="instagram" href="https://instagram.com/ethan.eisenhard" target="_blank"
                 rel="noopener" aria-label="Instagram">
@@ -569,113 +994,396 @@
         </div>
     </div>
 
+    <script src="vendor/globe.gl/globe.gl.min.js"></script>
     <script>
         (function () {
-            const panos = [
-                { src: 'images/panos/Argentina.jpeg', location: 'Argentina' },
-                { src: 'images/panos/Bolivia.jpeg', location: 'Bolivia' },
-                { src: 'images/panos/Bolivia-2.jpeg', location: 'Bolivia' },
-                { src: 'images/panos/Brazil.jpeg', location: 'Brazil' },
-                { src: 'images/panos/California.jpeg', location: 'California' },
-                { src: 'images/panos/Chile.jpeg', location: 'Chile' },
-                { src: 'images/panos/Joshua-Tree.jpeg', location: 'Joshua Tree' },
-                { src: 'images/panos/Oregon.jpeg', location: 'Oregon' },
-                { src: 'images/panos/Oregon-2.jpeg', location: 'Oregon' },
-                { src: 'images/panos/Oregon-3.jpeg', location: 'Oregon' },
-                { src: 'images/panos/Pennslyvannia.jpeg', location: 'Pennsylvania' }
+            const PLACES = [
+                {
+                    id: 'oregon',
+                    name: 'Oregon',
+                    region: 'United States',
+                    lat: 44.05,
+                    lng: -121.31,
+                    photos: [
+                        { src: 'images/panos/Oregon.jpeg', caption: 'Oregon — I' },
+                        { src: 'images/panos/Oregon-2.jpeg', caption: 'Oregon — II' },
+                        { src: 'images/panos/Oregon-3.jpeg', caption: 'Oregon — III' }
+                    ]
+                },
+                {
+                    id: 'california',
+                    name: 'California',
+                    region: 'United States',
+                    lat: 37.86,
+                    lng: -119.53,
+                    photos: [
+                        { src: 'images/panos/California.jpeg', caption: 'California' }
+                    ]
+                },
+                {
+                    id: 'joshua-tree',
+                    name: 'Joshua Tree',
+                    region: 'California, USA',
+                    lat: 33.87,
+                    lng: -115.90,
+                    photos: [
+                        { src: 'images/panos/Joshua-Tree.jpeg', caption: 'Joshua Tree' }
+                    ]
+                },
+                {
+                    id: 'pennsylvania',
+                    name: 'Pennsylvania',
+                    region: 'United States',
+                    lat: 40.79,
+                    lng: -77.86,
+                    photos: [
+                        { src: 'images/panos/Pennslyvannia.jpeg', caption: 'Pennsylvania' }
+                    ]
+                },
+                {
+                    id: 'bolivia',
+                    name: 'Bolivia',
+                    region: 'South America',
+                    lat: -20.13,
+                    lng: -67.49,
+                    photos: [
+                        { src: 'images/panos/Bolivia.jpeg', caption: 'Bolivia — I' },
+                        { src: 'images/panos/Bolivia-2.jpeg', caption: 'Bolivia — II' }
+                    ]
+                },
+                {
+                    id: 'chile',
+                    name: 'Chile',
+                    region: 'South America',
+                    lat: -33.45,
+                    lng: -70.67,
+                    photos: [
+                        { src: 'images/panos/Chile.jpeg', caption: 'Chile' }
+                    ]
+                },
+                {
+                    id: 'argentina',
+                    name: 'Argentina',
+                    region: 'South America',
+                    lat: -49.33,
+                    lng: -72.89,
+                    photos: [
+                        { src: 'images/panos/Argentina.jpeg', caption: 'Argentina' }
+                    ]
+                },
+                {
+                    id: 'brazil',
+                    name: 'Brazil',
+                    region: 'South America',
+                    lat: -22.91,
+                    lng: -43.17,
+                    photos: [
+                        { src: 'images/panos/Brazil.jpeg', caption: 'Brazil' }
+                    ]
+                }
             ];
 
-            // Fisher-Yates shuffle so the order is fresh each visit
-            for (let i = panos.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [panos[i], panos[j]] = [panos[j], panos[i]];
+            // === Framed Lightbox ===
+            const lightbox = document.getElementById('frameLightbox');
+            const frameImg = document.getElementById('frameImg');
+            const frameTitle = document.getElementById('frameTitle');
+            const frameMeta = document.getElementById('frameMeta');
+            const frameNavGroup = document.getElementById('frameNavGroup');
+            const framePrev = document.getElementById('framePrev');
+            const frameNext = document.getElementById('frameNext');
+            const frameCounter = document.getElementById('frameCounter');
+            const frameDots = document.getElementById('frameDots');
+            const frameClose = document.getElementById('frameClose');
+
+            let activePlace = null;
+            let activePhotoIdx = 0;
+            let renderToken = 0;
+            let globeControls = null;
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            function formatCoords(lat, lng) {
+                const ns = lat >= 0 ? 'N' : 'S';
+                const ew = lng >= 0 ? 'E' : 'W';
+                return `${Math.abs(lat).toFixed(2)}° ${ns}, ${Math.abs(lng).toFixed(2)}° ${ew}`;
             }
 
-            const bgA = document.getElementById('bgA');
-            const bgB = document.getElementById('bgB');
-            const label = document.getElementById('locationLabel');
-            const layers = [bgA, bgB];
-            let activeIdx = 0;
-            let panoIdx = 0;
+            function renderLightboxPhoto(instant) {
+                if (!activePlace) return;
+                const photo = activePlace.photos[activePhotoIdx];
+                const total = activePlace.photos.length;
 
-            const INTERVAL_MS = 7000;
-            const FADE_MS = 2000;
+                frameTitle.textContent = activePlace.name;
+                frameMeta.textContent = `${activePlace.region} · ${formatCoords(activePlace.lat, activePlace.lng)}`;
 
-            // Sample the average color from an image so the letterbox area
-            // (created by object-fit: contain) blends with the photo.
-            function loadAndSampleColor(url) {
-                return new Promise((resolve) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        let color = 'rgb(20, 24, 31)';
-                        try {
-                            const canvas = document.createElement('canvas');
-                            const ctx = canvas.getContext('2d');
-                            const SAMPLE = 32;
-                            canvas.width = SAMPLE;
-                            canvas.height = SAMPLE;
-                            ctx.drawImage(img, 0, 0, SAMPLE, SAMPLE);
-                            const data = ctx.getImageData(0, 0, SAMPLE, SAMPLE).data;
-                            let r = 0, g = 0, b = 0, n = 0;
-                            for (let i = 0; i < data.length; i += 4) {
-                                r += data[i];
-                                g += data[i + 1];
-                                b += data[i + 2];
-                                n++;
-                            }
-                            // Blend toward black slightly so it doesn't wash out the dock
-                            const mix = 0.75;
-                            const rr = Math.round((r / n) * mix);
-                            const gg = Math.round((g / n) * mix);
-                            const bb = Math.round((b / n) * mix);
-                            color = `rgb(${rr}, ${gg}, ${bb})`;
-                        } catch (e) { /* fall back to default */ }
-                        resolve({ url, color, img });
-                    };
-                    img.onerror = () => resolve({ url, color: 'rgb(20, 24, 31)', img: null });
-                    img.src = url;
+                if (total > 1) {
+                    frameNavGroup.hidden = false;
+                    frameCounter.textContent = `${activePhotoIdx + 1} / ${total}`;
+                    frameDots.innerHTML = '';
+                    activePlace.photos.forEach((_, idx) => {
+                        const dot = document.createElement('button');
+                        dot.type = 'button';
+                        dot.className = 'frame-dot' + (idx === activePhotoIdx ? ' is-active' : '');
+                        dot.setAttribute('aria-label', `View photo ${idx + 1} of ${total}`);
+                        dot.addEventListener('click', () => {
+                            if (idx === activePhotoIdx) return;
+                            activePhotoIdx = idx;
+                            renderLightboxPhoto(false);
+                        });
+                        frameDots.appendChild(dot);
+                    });
+                } else {
+                    frameNavGroup.hidden = true;
+                }
+
+                const token = ++renderToken;
+                const commitSrc = () => {
+                    if (token !== renderToken) return;
+                    frameImg.alt = photo.caption;
+                    frameImg.src = photo.src;
+                    requestAnimationFrame(() => {
+                        if (token === renderToken) {
+                            frameImg.classList.remove('is-swapping');
+                        }
+                    });
+                };
+
+                const preload = new Image();
+                preload.src = photo.src;
+                const ready = preload.decode
+                    ? preload.decode().catch(() => {})
+                    : new Promise((resolve) => {
+                        if (preload.complete) resolve();
+                        else {
+                            preload.onload = resolve;
+                            preload.onerror = resolve;
+                        }
+                    });
+
+                if (instant || reducedMotion) {
+                    ready.then(commitSrc);
+                } else {
+                    frameImg.classList.add('is-swapping');
+                    Promise.all([
+                        ready,
+                        new Promise((resolve) => setTimeout(resolve, 130))
+                    ]).then(commitSrc);
+                }
+            }
+
+            function openPlaceLightbox(place) {
+                activePlace = place;
+                activePhotoIdx = 0;
+                if (globeControls) globeControls.autoRotate = false;
+
+                // Preload sibling photos for snappy switching
+                place.photos.forEach((p) => {
+                    const preload = new Image();
+                    preload.src = p.src;
                 });
+
+                renderLightboxPhoto(true);
+                lightbox.classList.add('is-open');
+                lightbox.setAttribute('aria-hidden', 'false');
+                frameClose.focus();
             }
 
-            async function showPano(index) {
-                const pano = panos[index];
-                const { color } = await loadAndSampleColor(pano.src);
+            function closeLightbox() {
+                if (!lightbox.classList.contains('is-open')) return;
+                lightbox.classList.remove('is-open');
+                lightbox.setAttribute('aria-hidden', 'true');
+                activePlace = null;
+            }
 
-                const nextLayerIdx = 1 - activeIdx;
-                const nextLayer = layers[nextLayerIdx];
-                const currentLayer = layers[activeIdx];
+            function stepPhoto(delta) {
+                if (!activePlace || activePlace.photos.length <= 1) return;
+                const total = activePlace.photos.length;
+                activePhotoIdx = (activePhotoIdx + delta + total) % total;
+                renderLightboxPhoto(false);
+            }
 
-                // Wait for the visible <img> to finish loading the new src
-                await new Promise((resolve) => {
-                    nextLayer.onload = () => resolve();
-                    nextLayer.onerror = () => resolve();
-                    nextLayer.src = pano.src;
-                    if (nextLayer.complete && nextLayer.naturalWidth > 0) resolve();
+            frameClose.addEventListener('click', closeLightbox);
+            framePrev.addEventListener('click', () => stepPhoto(-1));
+            frameNext.addEventListener('click', () => stepPhoto(1));
+
+            lightbox.addEventListener('click', (e) => {
+                if (e.target === lightbox) closeLightbox();
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (!lightbox.classList.contains('is-open')) return;
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === 'ArrowLeft') stepPhoto(-1);
+                if (e.key === 'ArrowRight') stepPhoto(1);
+            });
+
+            // === 3D Earth Globe (ported from invention-world) ===
+            function initGlobe() {
+                const mapEl = document.getElementById('globeMap');
+                if (!mapEl || typeof window.Globe !== 'function') return;
+
+                const globe = window.Globe({
+                    animateIn: false,
+                    waitForGlobeReady: false,
+                    rendererConfig: {
+                        antialias: true,
+                        alpha: true,
+                        premultipliedAlpha: false,
+                        preserveDrawingBuffer: true
+                    }
+                })(mapEl);
+
+                function clearSceneFill() {
+                    globe.backgroundColor('rgba(0,0,0,0)');
+                    const scene = globe.scene && globe.scene();
+                    if (scene) scene.background = null;
+                    const renderer = globe.renderer && globe.renderer();
+                    if (renderer && typeof renderer.setClearColor === 'function') {
+                        renderer.setClearColor(0x000000, 0);
+                    }
+                }
+
+                function styleEarthMatte() {
+                    const scene = globe.scene && globe.scene();
+                    if (scene && Array.isArray(scene.children)) {
+                        scene.children
+                            .filter((c) => c && c.isDirectionalLight)
+                            .forEach((light) => scene.remove(light));
+                    }
+                    const material = globe.globeMaterial && globe.globeMaterial();
+                    if (!material || !material.map) return;
+                    material.emissiveMap = material.map;
+                    if (material.emissive && typeof material.emissive.set === 'function') {
+                        material.emissive.set('#ffffff');
+                    }
+                    if (material.color && typeof material.color.set === 'function') {
+                        material.color.set('#000000');
+                    }
+                    if (material.specular && typeof material.specular.set === 'function') {
+                        material.specular.set('#000000');
+                    }
+                    material.emissiveIntensity = 1;
+                    if ('shininess' in material) material.shininess = 0;
+                    if ('reflectivity' in material) material.reflectivity = 0;
+                    if ('bumpScale' in material) material.bumpScale = 0;
+                    material.needsUpdate = true;
+                }
+
+                function startAltitude() {
+                    return window.innerWidth <= 767 ? 3.2 : 2.15;
+                }
+
+                function sizeGlobe() {
+                    globe.width(window.innerWidth);
+                    globe.height(window.innerHeight);
+                }
+
+                function selectPlace(place) {
+                    const currentPov = globe.pointOfView();
+                    const targetAlt = Math.min(currentPov.altitude || 2.1, 1.65);
+                    globe.pointOfView(
+                        { lat: place.lat, lng: place.lng, altitude: targetAlt },
+                        reducedMotion ? 0 : 700
+                    );
+                    openPlaceLightbox(place);
+                }
+
+                sizeGlobe();
+                clearSceneFill();
+
+                globe
+                    .globeImageUrl('assets/globe/earth-blue-marble.jpg')
+                    .bumpImageUrl('assets/globe/earth-topology.png')
+                    .showAtmosphere(true)
+                    .atmosphereColor('#8ec5ff')
+                    .atmosphereAltitude(0.18)
+                    .pointLat((p) => p.lat)
+                    .pointLng((p) => p.lng)
+                    .pointAltitude(0.015)
+                    .pointRadius(0.45)
+                    .pointColor(() => '#f3efe6')
+                    .pointLabel(() => '')
+                    .pointsData(PLACES)
+                    .onPointClick(selectPlace)
+                    .ringLat((p) => p.lat)
+                    .ringLng((p) => p.lng)
+                    .ringColor(() => (t) => `rgba(196, 181, 253, ${Math.max(0, 1 - t)})`)
+                    .ringMaxRadius(1.8)
+                    .ringPropagationSpeed(reducedMotion ? 0 : 1.1)
+                    .ringRepeatPeriod(reducedMotion ? 0 : 1900)
+                    .ringsData(reducedMotion ? [] : PLACES)
+                    .htmlLat((p) => p.lat)
+                    .htmlLng((p) => p.lng)
+                    .htmlAltitude(0.025)
+                    .htmlElement((place) => {
+                        const wrap = document.createElement('div');
+                        wrap.className = 'globe-pin-wrap';
+
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'globe-pin';
+                        btn.setAttribute('data-place', place.id);
+                        const countText = place.photos.length > 1
+                            ? ` (${place.photos.length} photos)`
+                            : '';
+                        btn.setAttribute('aria-label', `View framed photos from ${place.name}${countText}`);
+
+                        const label = document.createElement('span');
+                        label.className = 'globe-pin-label';
+                        label.textContent = place.name;
+                        if (place.photos.length > 1) {
+                            const small = document.createElement('small');
+                            small.textContent = `${place.photos.length}`;
+                            label.appendChild(small);
+                        }
+
+                        btn.addEventListener('click', (event) => {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            selectPlace(place);
+                        });
+
+                        wrap.appendChild(btn);
+                        wrap.appendChild(label);
+                        return wrap;
+                    })
+                    .htmlElementsData(PLACES);
+
+                // Frame the Americas on load so all 8 pins are immediately visible
+                globe.pointOfView({ lat: 4, lng: -86, altitude: startAltitude() }, 0);
+
+                const controls = globe.controls();
+                globeControls = controls;
+                controls.autoRotate = !reducedMotion;
+                controls.autoRotateSpeed = 0.28;
+                controls.enableZoom = true;
+                controls.minDistance = 118;
+                controls.maxDistance = 560;
+                controls.addEventListener('start', () => {
+                    controls.autoRotate = false;
                 });
 
-                document.documentElement.style.setProperty('--accent', color);
-                document.body.style.backgroundColor = color;
+                globe.onGlobeReady(() => {
+                    styleEarthMatte();
+                    clearSceneFill();
+                    sizeGlobe();
+                    mapEl.classList.add('is-ready');
+                });
 
-                void nextLayer.offsetWidth;
+                // Safety reveal in case onGlobeReady fires synchronously before texture paint
+                requestAnimationFrame(() => {
+                    styleEarthMatte();
+                    clearSceneFill();
+                    mapEl.classList.add('is-ready');
+                });
 
-                nextLayer.classList.add('active');
-                currentLayer.classList.remove('active');
-
-                label.classList.remove('visible');
-                setTimeout(() => {
-                    label.textContent = pano.location;
-                    label.classList.add('visible');
-                }, FADE_MS / 2);
-
-                activeIdx = nextLayerIdx;
+                window.addEventListener('resize', sizeGlobe);
             }
 
-            showPano(panoIdx);
-
-            setInterval(() => {
-                panoIdx = (panoIdx + 1) % panos.length;
-                showPano(panoIdx);
-            }, INTERVAL_MS);
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initGlobe);
+            } else {
+                initGlobe();
+            }
 
             // Click-bounce on dock icons (Mac dock launch hop)
             document.querySelectorAll('.dock-button').forEach((el) => {

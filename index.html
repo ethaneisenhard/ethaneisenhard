@@ -65,18 +65,34 @@
             position: relative;
         }
 
-        /* === Simple Loading Screen === */
+        /* === Earth Flower of Life Loading Screen === */
         .earth-loader {
             position: fixed;
             inset: 0;
             z-index: 90;
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 14px;
-            background: var(--space-bg);
-            transition: opacity 0.55s ease, visibility 0.55s ease;
+            background-color: #07121b;
+            overflow: hidden;
+            opacity: 1;
+            transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s ease;
+            --fol-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='69.282' viewBox='0 0 40 69.282'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.15'%3E%3Ccircle cx='-40' cy='0' r='40'/%3E%3Ccircle cx='0' cy='0' r='40'/%3E%3Ccircle cx='40' cy='0' r='40'/%3E%3Ccircle cx='80' cy='0' r='40'/%3E%3Ccircle cx='-40' cy='69.282' r='40'/%3E%3Ccircle cx='0' cy='69.282' r='40'/%3E%3Ccircle cx='40' cy='69.282' r='40'/%3E%3Ccircle cx='80' cy='69.282' r='40'/%3E%3Ccircle cx='-20' cy='-34.641' r='40'/%3E%3Ccircle cx='20' cy='-34.641' r='40'/%3E%3Ccircle cx='60' cy='-34.641' r='40'/%3E%3Ccircle cx='-20' cy='34.641' r='40'/%3E%3Ccircle cx='20' cy='34.641' r='40'/%3E%3Ccircle cx='60' cy='34.641' r='40'/%3E%3Ccircle cx='-20' cy='103.923' r='40'/%3E%3Ccircle cx='20' cy='103.923' r='40'/%3E%3Ccircle cx='60' cy='103.923' r='40'/%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        .earth-loader::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background-color: #36b59d;
+            opacity: 0.08;
+            -webkit-mask-image: var(--fol-tile);
+            mask-image: var(--fol-tile);
+            -webkit-mask-repeat: repeat;
+            mask-repeat: repeat;
+            -webkit-mask-size: 28px 48.5px;
+            mask-size: 28px 48.5px;
         }
 
         .earth-loader.is-done {
@@ -85,24 +101,61 @@
             pointer-events: none;
         }
 
-        .earth-loader-ring {
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            border: 2px solid rgba(142, 197, 255, 0.2);
-            border-top-color: #8ec5ff;
-            animation: earthSpin 0.85s linear infinite;
+        .earth-loader__fol {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: block;
         }
 
-        .earth-loader-text {
+        .earth-loader__vignette {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 48%, transparent 28%, rgba(7, 18, 27, 0.78) 100%);
+        }
+
+        .earth-loader__caption {
+            position: relative;
+            z-index: 2;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 22px;
+            border-radius: 999px;
+            background: rgba(7, 20, 30, 0.82);
+            border: 1px solid rgba(114, 214, 192, 0.28);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
             font-family: 'Cormorant Garamond', Georgia, serif;
-            font-size: 18px;
+            font-size: 19px;
             letter-spacing: 0.6px;
-            color: var(--text-muted);
+            color: #eaf7f4;
         }
 
-        @keyframes earthSpin {
-            to { transform: rotate(360deg); }
+        .earth-loader__dots {
+            display: inline-flex;
+            gap: 4px;
+            margin-left: 2px;
+        }
+
+        .earth-loader__dots span {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: #7cd8c4;
+            animation: earthDotPulse 1.2s ease-in-out infinite;
+        }
+
+        .earth-loader__dots span:nth-child(2) { animation-delay: 0.2s; }
+        .earth-loader__dots span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes earthDotPulse {
+            0%, 80%, 100% { opacity: 0.25; transform: scale(0.8); }
+            40% { opacity: 1; transform: scale(1.2); }
         }
 
         /* === Full-viewport 3D Globe over Space Starfield === */
@@ -896,8 +949,12 @@
 
 <body>
     <div class="earth-loader" id="earthLoader" aria-live="polite">
-        <div class="earth-loader-ring"></div>
-        <div class="earth-loader-text">Loading Earth…</div>
+        <svg class="earth-loader__fol" id="earthFolSvg" aria-hidden="true"></svg>
+        <div class="earth-loader__vignette" aria-hidden="true"></div>
+        <div class="earth-loader__caption">
+            <span>Loading Earth</span>
+            <span class="earth-loader__dots" aria-hidden="true"><span></span><span></span><span></span></span>
+        </div>
     </div>
 
     <!-- Full-viewport 3D Earth Globe suspended in space -->
@@ -1336,8 +1393,82 @@
                 clearSceneFill();
 
                 const earthLoader = document.getElementById('earthLoader');
+                const earthFolSvg = document.getElementById('earthFolSvg');
+                let folAnimId = 0;
+
+                // Animated Earth-toned Flower of Life diagonal wave (ocean teal -> emerald -> sky blue)
+                if (earthFolSvg) {
+                    const NS = 'http://www.w3.org/2000/svg';
+                    const vw = Math.max(window.innerWidth || 1280, 360);
+                    const vh = Math.max(window.innerHeight || 800, 500);
+                    earthFolSvg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
+                    const maxDiag = vw * 0.78 + vh * 0.62;
+                    const FOL_R = 28, DX = 28, DY = 24.25, SIGMA = 220, BAND = 540;
+                    const circles = [];
+                    const frag = document.createDocumentFragment();
+                    let rowIdx = 0;
+                    for (let fy = -FOL_R; fy <= vh + FOL_R; fy += DY) {
+                        const xOff = rowIdx % 2 === 1 ? DX * 0.5 : 0;
+                        for (let fx = -FOL_R + xOff; fx <= vw + FOL_R; fx += DX) {
+                            const c = document.createElementNS(NS, 'circle');
+                            c.setAttribute('cx', fx.toFixed(1));
+                            c.setAttribute('cy', fy.toFixed(1));
+                            c.setAttribute('r', String(FOL_R));
+                            c.setAttribute('fill', 'none');
+                            c.setAttribute('stroke', '#2a8f85');
+                            c.setAttribute('stroke-opacity', '0.07');
+                            c.setAttribute('stroke-width', '0.85');
+                            frag.appendChild(c);
+                            circles.push({ el: c, y: fy, diag: fx * 0.78 + fy * 0.62 + Math.sin(fy * 0.0028) * 14, hot: false });
+                        }
+                        rowIdx++;
+                    }
+                    earthFolSvg.appendChild(frag);
+                    let wavePos = -320, frame = 0;
+                    const lerpC = (a, b, t) => Math.round(a + (b - a) * t);
+                    const stepFol = () => {
+                        frame++;
+                        const intro = Math.min(1, frame / 18);
+                        wavePos += 6.4;
+                        if (wavePos > maxDiag + 540) wavePos = -360;
+                        for (let i = 0; i < circles.length; i++) {
+                            const n = circles[i];
+                            const d = n.diag - wavePos;
+                            if (d > -BAND && d < BAND) {
+                                const bell = Math.exp(-(d * d) / (2 * SIGMA * SIGMA)) * intro;
+                                let r, g, b;
+                                if (bell < 0.6) {
+                                    const t1 = bell / 0.6;
+                                    r = lerpC(42, 74, t1); g = lerpC(143, 206, t1); b = lerpC(133, 168, t1);
+                                } else {
+                                    const t2 = (bell - 0.6) / 0.4;
+                                    r = lerpC(74, 156, t2); g = lerpC(206, 226, t2); b = lerpC(168, 255, t2);
+                                }
+                                n.el.setAttribute('cy', (n.y - bell * 2.4).toFixed(1));
+                                n.el.setAttribute('r', (FOL_R + bell * 1.4).toFixed(2));
+                                n.el.setAttribute('stroke', `rgb(${r},${g},${b})`);
+                                n.el.setAttribute('stroke-opacity', (0.07 + bell * 0.46).toFixed(3));
+                                n.el.setAttribute('stroke-width', (0.85 + bell * 0.68).toFixed(2));
+                                n.hot = true;
+                            } else if (n.hot) {
+                                n.el.setAttribute('cy', n.y.toFixed(1));
+                                n.el.setAttribute('r', String(FOL_R));
+                                n.el.setAttribute('stroke', '#2a8f85');
+                                n.el.setAttribute('stroke-opacity', '0.07');
+                                n.el.setAttribute('stroke-width', '0.85');
+                                n.hot = false;
+                            }
+                        }
+                        folAnimId = requestAnimationFrame(stepFol);
+                    };
+                    folAnimId = requestAnimationFrame(stepFol);
+                }
+
                 const hideEarthLoader = () => {
-                    if (earthLoader) earthLoader.classList.add('is-done');
+                    if (earthLoader && !earthLoader.classList.contains('is-done')) {
+                        earthLoader.classList.add('is-done');
+                        setTimeout(() => { if (folAnimId) cancelAnimationFrame(folAnimId); }, 500);
+                    }
                 };
                 setTimeout(hideEarthLoader, 4500);
 

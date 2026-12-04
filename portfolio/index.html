@@ -260,14 +260,6 @@
             transition: background-color 0.25s ease;
         }
 
-        .browser-iframe {
-            width: 100%;
-            height: 100%;
-            border: none;
-            display: block;
-            background: #fff;
-        }
-
         /* Transparent editorial scroll layer sitting directly on top of the live 3D open book */
         .site-showcase {
             position: relative;
@@ -952,7 +944,6 @@
                 logo: '../icons/brands/letsplaycards.svg',
                 logoMode: 'icon',
                 previewImg: '../images/previews/letsplaycards.png?v=2',
-                embeddable: true,
                 color: '#121b26',
                 foil: '#e8c468',
                 accent: '#e63946',
@@ -2661,7 +2652,6 @@
 
                                 <div class="site-showcase-cta">
                                     <a class="spread-btn spread-btn--primary" href="${targetUrl}" target="_blank" rel="noopener">Visit ${domain} ↗</a>
-                                    ${book.embeddable ? `<button type="button" class="spread-btn" id="playLiveEmbedBtn">Launch Interactive Site Here</button>` : ''}
                                     ${book.repo ? `<a class="spread-btn" href="${book.repo}" target="_blank" rel="noopener">GitHub Repo ↗</a>` : ''}
                                 </div>
 
@@ -2677,15 +2667,6 @@
                         </div>
                     </div>
                 `;
-
-                const liveBtn = browserFrameWrap.querySelector('#playLiveEmbedBtn');
-                if (liveBtn) {
-                    liveBtn.addEventListener('click', () => {
-                        browserFrameWrap.innerHTML = `
-                            <iframe class="browser-iframe" src="${book.url}" title="${book.name} live website" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
-                        `;
-                    });
-                }
             };
 
             renderEditorialView();

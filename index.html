@@ -1466,7 +1466,7 @@
 
             // === Framed Lightbox ===
             const lightbox = document.getElementById('frameLightbox');
-            const frameImg = document.getElementById('frameImg');
+            let frameImg = document.getElementById('frameImg');
             const frameTitle = document.getElementById('frameTitle');
             const frameMeta = document.getElementById('frameMeta');
             const frameNavGroup = document.getElementById('frameNavGroup');
@@ -1556,22 +1556,42 @@
                 return `${Math.abs(lat).toFixed(2)}° ${ns}, ${Math.abs(lng).toFixed(2)}° ${ew}`;
             }
 
-            function renderLightboxPhoto(instant, onReady) {
-                if (!activePlace) return;
-                const photo = activePlace.photos[activePhotoIdx];
-                const total = activePlace.photos.length;
+            function buildDecodedImage(src, alt) {
+                const img = document.createElement('img');
+                img.id = 'frameImg';
+                img.className = 'picture-frame-img';
+                img.decoding = 'async';
+                img.alt = alt || '';
+                img.src = src;
 
-                frameTitle.textContent = activePlace.name;
-                frameMeta.textContent = `${activePlace.region} · ${formatCoords(activePlace.lat, activePlace.lng)}`;
+                const waitLoad = () => new Promise((resolve) => {
+                    if (img.complete) resolve();
+                    else {
+                        img.onload = resolve;
+                        img.onerror = resolve;
+                    }
+                });
+
+                const ready = img.decode
+                    ? img.decode().catch(waitLoad)
+                    : waitLoad();
+
+                return ready.then(() => img);
+            }
+
+            function updateLightboxPlaque(place, photoIdx) {
+                const total = place.photos.length;
+                frameTitle.textContent = place.name;
+                frameMeta.textContent = `${place.region} · ${formatCoords(place.lat, place.lng)}`;
 
                 if (total > 1) {
                     frameNavGroup.hidden = false;
-                    frameCounter.textContent = `${activePhotoIdx + 1} / ${total}`;
+                    frameCounter.textContent = `${photoIdx + 1} / ${total}`;
                     frameDots.innerHTML = '';
-                    activePlace.photos.forEach((_, idx) => {
+                    place.photos.forEach((_, idx) => {
                         const dot = document.createElement('button');
                         dot.type = 'button';
-                        dot.className = 'frame-dot' + (idx === activePhotoIdx ? ' is-active' : '');
+                        dot.className = 'frame-dot' + (idx === photoIdx ? ' is-active' : '');
                         dot.setAttribute('aria-label', `View photo ${idx + 1} of ${total}`);
                         dot.addEventListener('click', () => {
                             if (idx === activePhotoIdx) return;
@@ -1584,27 +1604,40 @@
                 } else {
                     frameNavGroup.hidden = true;
                 }
+            }
+
+            function renderLightboxPhoto(instant, onReady) {
+                if (!activePlace) return;
+                const place = activePlace;
+                const photoIdx = activePhotoIdx;
+                const photo = place.photos[photoIdx];
 
                 const token = ++renderToken;
-                const ready = preloadPhoto(photo.src);
+                const nextImgPromise = buildDecodedImage(photo.src, photo.caption);
 
                 if (instant) {
-                    // Wait until the new image is decoded before showing the lightbox so no blank mat or stale image ever flashes
-                    ready.then(() => {
+                    // Decode into a brand-new <img> before swapping into the DOM so the previous pin's bitmap can never flash
+                    nextImgPromise.then((nextImg) => {
                         if (token !== renderToken) return;
-                        frameImg.alt = photo.caption;
-                        frameImg.src = photo.src;
-                        frameImg.classList.remove('is-swapping');
-                        if (onReady) onReady();
+                        frameImg.replaceWith(nextImg);
+                        frameImg = nextImg;
+                        updateLightboxPlaque(place, photoIdx);
+                        if (onReady) {
+                            requestAnimationFrame(() => {
+                                if (token === renderToken) onReady();
+                            });
+                        }
                     });
                     return;
                 }
 
                 frameImg.classList.add('is-swapping');
-                const commitSrc = () => {
+                const commitImg = (nextImg) => {
                     if (token !== renderToken) return;
-                    frameImg.alt = photo.caption;
-                    frameImg.src = photo.src;
+                    nextImg.classList.add('is-swapping');
+                    frameImg.replaceWith(nextImg);
+                    frameImg = nextImg;
+                    updateLightboxPlaque(place, photoIdx);
                     requestAnimationFrame(() => {
                         if (token === renderToken) {
                             frameImg.classList.remove('is-swapping');
@@ -1613,12 +1646,12 @@
                 };
 
                 if (reducedMotion) {
-                    ready.then(commitSrc);
+                    nextImgPromise.then(commitImg);
                 } else {
                     Promise.all([
-                        ready,
+                        nextImgPromise,
                         new Promise((resolve) => setTimeout(resolve, 130))
-                    ]).then(commitSrc);
+                    ]).then(([nextImg]) => commitImg(nextImg));
                 }
             }
 
@@ -1666,6 +1699,19 @@
             frameClose.addEventListener('click', () => closeLightbox());
             framePrev.addEventListener('click', () => stepPhoto(-1));
             frameNext.addEventListener('click', () => stepPhoto(1));
+
+            lightbox.addEventListener('transitionend', (e) => {
+                if (e.target !== lightbox || lightbox.classList.contains('is-open')) return;
+                // Release the closed photo from the DOM so no stale bitmap can ever linger between pins
+                if (!activePlace && frameImg && frameImg.getAttribute('src')) {
+                    const blank = document.createElement('img');
+                    blank.id = 'frameImg';
+                    blank.className = 'picture-frame-img';
+                    blank.alt = '';
+                    frameImg.replaceWith(blank);
+                    frameImg = blank;
+                }
+            });
 
             lightbox.addEventListener('click', (e) => {
                 if (e.target === lightbox) closeLightbox();

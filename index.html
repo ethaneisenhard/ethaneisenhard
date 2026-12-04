@@ -1157,6 +1157,25 @@
             let renderToken = 0;
             let globeControls = null;
             const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const photoCache = new Map();
+
+            function preloadPhoto(src) {
+                if (photoCache.has(src)) return photoCache.get(src);
+                const img = new Image();
+                img.decoding = 'async';
+                img.src = src;
+                const promise = img.decode
+                    ? img.decode().catch(() => {})
+                    : new Promise((resolve) => {
+                        if (img.complete) resolve();
+                        else {
+                            img.onload = resolve;
+                            img.onerror = resolve;
+                        }
+                    });
+                photoCache.set(src, promise);
+                return promise;
+            }
 
             function formatCoords(lat, lng) {
                 const ns = lat >= 0 ? 'N' : 'S';
@@ -1164,7 +1183,7 @@
                 return `${Math.abs(lat).toFixed(2)}° ${ns}, ${Math.abs(lng).toFixed(2)}° ${ew}`;
             }
 
-            function renderLightboxPhoto(instant) {
+            function renderLightboxPhoto(instant, onReady) {
                 if (!activePlace) return;
                 const photo = activePlace.photos[activePhotoIdx];
                 const total = activePlace.photos.length;
@@ -1193,13 +1212,21 @@
                 }
 
                 const token = ++renderToken;
-                // Always hide the old photo immediately so a previous pin's image never flashes while decoding
-                frameImg.classList.add('is-swapping');
+                const ready = preloadPhoto(photo.src);
+
                 if (instant) {
-                    frameImg.removeAttribute('src');
-                    frameImg.alt = '';
+                    // Wait until the new image is decoded before showing the lightbox so no blank mat or stale image ever flashes
+                    ready.then(() => {
+                        if (token !== renderToken) return;
+                        frameImg.alt = photo.caption;
+                        frameImg.src = photo.src;
+                        frameImg.classList.remove('is-swapping');
+                        if (onReady) onReady();
+                    });
+                    return;
                 }
 
+                frameImg.classList.add('is-swapping');
                 const commitSrc = () => {
                     if (token !== renderToken) return;
                     frameImg.alt = photo.caption;
@@ -1211,19 +1238,7 @@
                     });
                 };
 
-                const preload = new Image();
-                preload.src = photo.src;
-                const ready = preload.decode
-                    ? preload.decode().catch(() => {})
-                    : new Promise((resolve) => {
-                        if (preload.complete) resolve();
-                        else {
-                            preload.onload = resolve;
-                            preload.onerror = resolve;
-                        }
-                    });
-
-                if (instant || reducedMotion) {
+                if (reducedMotion) {
                     ready.then(commitSrc);
                 } else {
                     Promise.all([
@@ -1239,18 +1254,17 @@
                 if (globeControls) globeControls.autoRotate = false;
 
                 // Preload sibling photos for snappy switching
-                place.photos.forEach((p) => {
-                    const preload = new Image();
-                    preload.src = p.src;
-                });
+                place.photos.forEach((p) => preloadPhoto(p.src));
 
-                renderLightboxPhoto(true);
-                lightbox.classList.add('is-open');
-                lightbox.setAttribute('aria-hidden', 'false');
-                frameClose.focus();
+                renderLightboxPhoto(true, () => {
+                    lightbox.classList.add('is-open');
+                    lightbox.setAttribute('aria-hidden', 'false');
+                    frameClose.focus();
+                });
             }
 
             function closeLightbox() {
+                renderToken++;
                 if (!lightbox.classList.contains('is-open')) return;
                 lightbox.classList.remove('is-open');
                 lightbox.setAttribute('aria-hidden', 'true');
@@ -1429,6 +1443,10 @@
                     if (earthLoader && !earthLoader.classList.contains('is-done')) {
                         earthLoader.classList.add('is-done');
                         setTimeout(() => { if (folAnimId) cancelAnimationFrame(folAnimId); }, 500);
+                        // Warm cover photos for all pins in the background so lightboxes open immediately with images ready
+                        PLACES.forEach((p) => {
+                            if (p.photos && p.photos[0]) preloadPhoto(p.photos[0].src);
+                        });
                     }
                 };
                 setTimeout(hideEarthLoader, 4500);
@@ -1481,6 +1499,10 @@
                             small.textContent = `${place.photos.length}`;
                             label.appendChild(small);
                         }
+
+                        btn.addEventListener('pointerenter', () => {
+                            if (place.photos && place.photos[0]) preloadPhoto(place.photos[0].src);
+                        });
 
                         btn.addEventListener('click', (event) => {
                             event.preventDefault();

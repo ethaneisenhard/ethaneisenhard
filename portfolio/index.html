@@ -1267,12 +1267,34 @@
                     const natW = logoImg.naturalWidth || 400;
                     const natH = logoImg.naturalHeight || 90;
                     const isBeehiiv = book.id === 'beehiiv';
-                    const maxW = isBeehiiv ? 430 : 530;
-                    const maxH = isBeehiiv ? W * 0.42 : W * 0.54;
+                    const maxW = isBeehiiv ? 365 : 530;
+                    const maxH = isBeehiiv ? W * 0.35 : W * 0.54;
                     const scale = Math.min(maxW / natW, maxH / natH);
                     const dw = natW * scale;
                     const dh = natH * scale;
                     ctx.drawImage(logoImg, -dw / 2, -dh / 2, dw, dh);
+                    ctx.restore();
+                } else if (book.id === 'buffer') {
+                    // Inline rotated lockup: Buffer diamond icon right next to "Buffer", matching beehiiv!
+                    ctx.save();
+                    ctx.translate(W / 2, 485);
+                    ctx.rotate(Math.PI / 2);
+                    const fontSize = Math.min(Math.round(W * 0.34), 72);
+                    ctx.font = `600 ${fontSize}px "Inter", -apple-system, sans-serif`;
+                    const label = 'Buffer';
+                    const textW = ctx.measureText(label).width;
+                    const iconSize = Math.round(fontSize * 0.92);
+                    const gap = 22;
+                    const totalW = iconSize + gap + textW;
+                    const startX = -totalW / 2;
+
+                    if (logoImg) {
+                        ctx.drawImage(logoImg, startX, -iconSize / 2, iconSize, iconSize);
+                    }
+                    ctx.fillStyle = book.foil;
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(label, startX + iconSize + gap, 2);
                     ctx.restore();
                 } else {
                     // Draw the real official square SVG icon at the top crest + crisp spine title

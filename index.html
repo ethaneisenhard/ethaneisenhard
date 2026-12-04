@@ -1238,6 +1238,13 @@
                 }
 
                 const token = ++renderToken;
+                // Always hide the old photo immediately so a previous pin's image never flashes while decoding
+                frameImg.classList.add('is-swapping');
+                if (instant) {
+                    frameImg.removeAttribute('src');
+                    frameImg.alt = '';
+                }
+
                 const commitSrc = () => {
                     if (token !== renderToken) return;
                     frameImg.alt = photo.caption;
@@ -1264,7 +1271,6 @@
                 if (instant || reducedMotion) {
                     ready.then(commitSrc);
                 } else {
-                    frameImg.classList.add('is-swapping');
                     Promise.all([
                         ready,
                         new Promise((resolve) => setTimeout(resolve, 130))

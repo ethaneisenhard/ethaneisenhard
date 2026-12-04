@@ -65,6 +65,46 @@
             position: relative;
         }
 
+        /* === Simple Loading Screen === */
+        .earth-loader {
+            position: fixed;
+            inset: 0;
+            z-index: 90;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            background: var(--space-bg);
+            transition: opacity 0.55s ease, visibility 0.55s ease;
+        }
+
+        .earth-loader.is-done {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .earth-loader-ring {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid rgba(142, 197, 255, 0.2);
+            border-top-color: #8ec5ff;
+            animation: earthSpin 0.85s linear infinite;
+        }
+
+        .earth-loader-text {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 18px;
+            letter-spacing: 0.6px;
+            color: var(--text-muted);
+        }
+
+        @keyframes earthSpin {
+            to { transform: rotate(360deg); }
+        }
+
         /* === Full-viewport 3D Globe over Space Starfield === */
         .globe-stage {
             position: fixed;
@@ -855,6 +895,11 @@
 </head>
 
 <body>
+    <div class="earth-loader" id="earthLoader" aria-live="polite">
+        <div class="earth-loader-ring"></div>
+        <div class="earth-loader-text">Loading Earth…</div>
+    </div>
+
     <!-- Full-viewport 3D Earth Globe suspended in space -->
     <main class="globe-stage" aria-label="Interactive world globe with photography locations">
         <div class="globe-fallback" aria-hidden="true"></div>
@@ -1290,9 +1335,18 @@
                 sizeGlobe();
                 clearSceneFill();
 
+                const earthLoader = document.getElementById('earthLoader');
+                const hideEarthLoader = () => {
+                    if (earthLoader) earthLoader.classList.add('is-done');
+                };
+                setTimeout(hideEarthLoader, 4500);
+
                 globe
                     .globeImageUrl('assets/globe/earth-blue-marble.jpg')
                     .bumpImageUrl('assets/globe/earth-topology.png')
+                    .onGlobeReady(() => {
+                        requestAnimationFrame(() => setTimeout(hideEarthLoader, 180));
+                    })
                     .showAtmosphere(true)
                     .atmosphereColor('#8ec5ff')
                     .atmosphereAltitude(0.18)

@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="Howdy :) I'm Ethan a world traveling artist and engineer who loves to share the joy and beauty in this magnificent world">
     <meta name="keywords" content="">
     <meta name="author" content="Ethan Joshua Eisenhard">
@@ -158,6 +158,11 @@
         .globe-map > div,
         .globe-map canvas {
             background: transparent !important;
+        }
+
+        .globe-map > div {
+            width: 100% !important;
+            height: 100% !important;
         }
 
         .globe-map canvas {
@@ -413,13 +418,16 @@
 
         /* Museum archival cotton mat (passe-partout) — fixed dimensions prevent layout shift */
         .picture-frame-mat {
+            --mat-h: clamp(200px, 54dvh, 520px);
+            --mat-py: clamp(14px, 2.6vw, 32px);
+            --mat-px: clamp(16px, 3vw, 36px);
             position: relative;
             width: 100%;
-            height: clamp(220px, 54dvh, 520px);
+            height: var(--mat-h);
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: clamp(14px, 2.6vw, 32px) clamp(16px, 3vw, 36px);
+            padding: var(--mat-py) var(--mat-px);
             background:
                 radial-gradient(ellipse at 50% 35%, #faf8f2 0%, #efebe0 100%);
             box-shadow:
@@ -447,10 +455,11 @@
         .picture-frame-img {
             display: block;
             max-width: 100%;
-            max-height: calc(clamp(220px, 54dvh, 520px) - clamp(28px, 5.2vw, 64px) - 4px);
+            max-height: calc(var(--mat-h) - (var(--mat-py) * 2) - 4px);
             width: auto;
             height: auto;
             object-fit: contain;
+            cursor: zoom-in;
             user-select: none;
             -webkit-user-drag: none;
             opacity: 1;
@@ -459,6 +468,229 @@
 
         .picture-frame-img.is-swapping {
             opacity: 0;
+        }
+
+        /* Floating zoom-in icon button on the framed mat to open full-bleed lightbox */
+        .frame-expand-btn {
+            position: absolute;
+            right: 10px;
+            bottom: 10px;
+            z-index: 4;
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            border: 1px solid rgba(255, 255, 255, 0.26);
+            border-radius: 50%;
+            background: rgba(12, 16, 26, 0.78);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: var(--text);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+            transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+        }
+
+        .frame-expand-btn svg {
+            width: 18px;
+            height: 18px;
+            display: block;
+        }
+
+        .frame-expand-btn:hover,
+        .frame-expand-btn:focus-visible {
+            background: rgba(24, 32, 48, 0.94);
+            border-color: rgba(255, 255, 255, 0.55);
+            transform: scale(1.08);
+            outline: none;
+        }
+
+        /* === Full-Screen Edge-to-Edge Photo Lightbox === */
+        .full-lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            background: rgba(3, 5, 10, 0.96);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.24s ease, visibility 0.24s ease;
+            overflow: hidden;
+        }
+
+        .full-lightbox.is-open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .full-lightbox-stage {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            touch-action: none;
+            user-select: none;
+        }
+
+        .full-lightbox-img {
+            display: block;
+            max-width: 100vw;
+            max-height: 100dvh;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            cursor: zoom-in;
+            user-select: none;
+            -webkit-user-drag: none;
+            transform-origin: center center;
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+            will-change: transform;
+        }
+
+        .full-lightbox.is-zoomed .full-lightbox-img {
+            cursor: grab;
+        }
+
+        .full-lightbox.is-dragging .full-lightbox-img {
+            cursor: grabbing;
+            transition: opacity 0.18s ease;
+        }
+
+        .full-lightbox-toolbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: max(12px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) 12px max(14px, env(safe-area-inset-left, 0px));
+            background: linear-gradient(180deg, rgba(3, 5, 10, 0.72) 0%, rgba(3, 5, 10, 0) 100%);
+            pointer-events: none;
+        }
+
+        .full-lightbox-caption {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: clamp(16px, 2.2vw, 22px);
+            font-weight: 500;
+            letter-spacing: 0.4px;
+            color: var(--text);
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(10, 14, 24, 0.45);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            pointer-events: auto;
+        }
+
+        .full-lightbox-caption small {
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            font-weight: 400;
+            letter-spacing: 0.8px;
+            color: rgba(245, 243, 238, 0.72);
+            margin-left: 8px;
+        }
+
+        .full-lightbox-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+            pointer-events: auto;
+        }
+
+        .full-lightbox-btn {
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border: 1px solid rgba(255, 255, 255, 0.26);
+            border-radius: 50%;
+            background: rgba(14, 18, 28, 0.78);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: var(--text);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48);
+            transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+        }
+
+        .full-lightbox-btn svg {
+            width: 20px;
+            height: 20px;
+            display: block;
+        }
+
+        .full-lightbox-btn:hover,
+        .full-lightbox-btn:focus-visible {
+            background: rgba(34, 42, 60, 0.96);
+            border-color: rgba(255, 255, 255, 0.55);
+            transform: scale(1.07);
+            outline: none;
+        }
+
+        .full-lightbox-nav {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 5;
+            width: 42px;
+            height: 42px;
+            padding: 0;
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            border-radius: 50%;
+            background: rgba(14, 18, 28, 0.72);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: var(--text);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+            transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+        }
+
+        .full-lightbox-nav[hidden] {
+            display: none;
+        }
+
+        .full-lightbox-nav--prev {
+            left: max(12px, env(safe-area-inset-left, 0px));
+        }
+
+        .full-lightbox-nav--next {
+            right: max(12px, env(safe-area-inset-right, 0px));
+        }
+
+        .full-lightbox-nav svg {
+            width: 18px;
+            height: 18px;
+            display: block;
+        }
+
+        .full-lightbox-nav:hover,
+        .full-lightbox-nav:focus-visible {
+            background: rgba(34, 42, 60, 0.96);
+            border-color: rgba(255, 255, 255, 0.55);
+            transform: translateY(-50%) scale(1.08);
+            outline: none;
         }
 
         /* Close button floating cleanly outside top-right of frame */
@@ -893,6 +1125,74 @@
             }
         }
 
+        /* Compact layout for phones in landscape orientation (short viewport height) */
+        @media (max-height: 540px) {
+            .dock {
+                --dock-w: min(84vw, 440px);
+                bottom: max(10px, env(safe-area-inset-bottom, 0px));
+            }
+
+            .frame-lightbox {
+                padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
+            }
+
+            .frame-container {
+                width: min(94vw, 1020px);
+                max-height: 96dvh;
+            }
+
+            .picture-frame {
+                --frame-w: 10px;
+            }
+
+            .picture-frame-mat {
+                --mat-h: calc(100dvh - 104px);
+                --mat-py: 8px;
+                --mat-px: 12px;
+            }
+
+            .frame-close {
+                top: -8px;
+                right: -8px;
+                width: 30px;
+                height: 30px;
+            }
+
+            .frame-expand-btn {
+                right: 8px;
+                bottom: 8px;
+                width: 32px;
+                height: 32px;
+            }
+
+            .frame-expand-btn svg {
+                width: 16px;
+                height: 16px;
+            }
+
+            .frame-plaque {
+                margin-top: 8px;
+                padding: 7px 14px;
+                gap: 8px 16px;
+                flex-wrap: nowrap;
+            }
+
+            .frame-plaque-title {
+                font-size: 18px;
+            }
+
+            .frame-plaque-meta {
+                font-size: 10px;
+                letter-spacing: 1px;
+            }
+
+            .frame-print-link {
+                width: auto;
+                padding: 5px 11px;
+                font-size: 11px;
+            }
+        }
+
         /* === About modal (mobile only) === */
         .profile-modal {
             position: fixed;
@@ -993,6 +1293,8 @@
             .frame-lightbox,
             .frame-container,
             .picture-frame-img,
+            .full-lightbox,
+            .full-lightbox-img,
             .globe-pin,
             .globe-pin-label {
                 transition: none;
@@ -1032,6 +1334,11 @@
                         <div class="picture-frame-window">
                             <img class="picture-frame-img" id="frameImg" src="" alt="">
                         </div>
+                        <button type="button" class="frame-expand-btn" id="frameExpandBtn" aria-label="View full-screen photo" title="View full screen">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM10.5 7.5v6m3-3h-6" />
+                            </svg>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -1066,6 +1373,40 @@
                     </a>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Full-Screen Edge-to-Edge Photo Lightbox -->
+    <div class="full-lightbox" id="fullLightbox" role="dialog" aria-modal="true" aria-label="Full-screen photo viewer" aria-hidden="true">
+        <div class="full-lightbox-toolbar">
+            <div class="full-lightbox-caption" id="fullCaption"></div>
+            <div class="full-lightbox-actions">
+                <button type="button" class="full-lightbox-btn" id="fullZoomToggle" aria-label="Zoom in" title="Zoom in">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM10.5 7.5v6m3-3h-6" />
+                    </svg>
+                </button>
+                <button type="button" class="full-lightbox-btn" id="fullClose" aria-label="Exit full-screen view" title="Close">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <button type="button" class="full-lightbox-nav full-lightbox-nav--prev" id="fullPrev" aria-label="Previous photo" hidden>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+            </svg>
+        </button>
+        <button type="button" class="full-lightbox-nav full-lightbox-nav--next" id="fullNext" aria-label="Next photo" hidden>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+            </svg>
+        </button>
+
+        <div class="full-lightbox-stage" id="fullStage">
+            <img class="full-lightbox-img" id="fullImg" src="" alt="" draggable="false">
         </div>
     </div>
 
@@ -1475,6 +1816,123 @@
             const frameCounter = document.getElementById('frameCounter');
             const frameDots = document.getElementById('frameDots');
             const frameClose = document.getElementById('frameClose');
+            const frameExpandBtn = document.getElementById('frameExpandBtn');
+            const frameWindow = document.querySelector('.picture-frame-window');
+
+            // === Full-Screen Edge-to-Edge Lightbox ===
+            const fullLightbox = document.getElementById('fullLightbox');
+            const fullStage = document.getElementById('fullStage');
+            const fullImg = document.getElementById('fullImg');
+            const fullCaption = document.getElementById('fullCaption');
+            const fullZoomToggle = document.getElementById('fullZoomToggle');
+            const fullClose = document.getElementById('fullClose');
+            const fullPrev = document.getElementById('fullPrev');
+            const fullNext = document.getElementById('fullNext');
+
+            const ZOOM_IN_SVG = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM10.5 7.5v6m3-3h-6" /></svg>';
+            const ZOOM_OUT_SVG = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607ZM13.5 10.5h-6" /></svg>';
+
+            let fullScale = 1;
+            let fullPanX = 0;
+            let fullPanY = 0;
+            let isFullDragging = false;
+            let fullDragMoved = false;
+            let fullDragStartX = 0;
+            let fullDragStartY = 0;
+            let fullPanStartX = 0;
+            let fullPanStartY = 0;
+            let activeFullPointerId = null;
+
+            function applyFullTransform() {
+                if (fullScale <= 1.001) {
+                    fullScale = 1;
+                    fullPanX = 0;
+                    fullPanY = 0;
+                    fullLightbox.classList.remove('is-zoomed');
+                    fullImg.style.transform = '';
+                    fullZoomToggle.innerHTML = ZOOM_IN_SVG;
+                    fullZoomToggle.setAttribute('aria-label', 'Zoom in');
+                    fullZoomToggle.title = 'Zoom in';
+                    return;
+                }
+
+                const stageW = fullStage.clientWidth || window.innerWidth;
+                const stageH = fullStage.clientHeight || window.innerHeight;
+                const baseW = fullImg.offsetWidth || stageW;
+                const baseH = fullImg.offsetHeight || stageH;
+                const maxPanX = Math.max(0, (baseW * fullScale - stageW) / 2);
+                const maxPanY = Math.max(0, (baseH * fullScale - stageH) / 2);
+                fullPanX = Math.max(-maxPanX, Math.min(maxPanX, fullPanX));
+                fullPanY = Math.max(-maxPanY, Math.min(maxPanY, fullPanY));
+
+                fullLightbox.classList.add('is-zoomed');
+                fullImg.style.transform = `translate3d(${fullPanX}px, ${fullPanY}px, 0) scale(${fullScale})`;
+                fullZoomToggle.innerHTML = ZOOM_OUT_SVG;
+                fullZoomToggle.setAttribute('aria-label', 'Zoom out');
+                fullZoomToggle.title = 'Zoom out';
+            }
+
+            function resetFullZoom() {
+                fullScale = 1;
+                fullPanX = 0;
+                fullPanY = 0;
+                isFullDragging = false;
+                fullLightbox.classList.remove('is-dragging');
+                applyFullTransform();
+            }
+
+            function toggleFullZoom(clientX, clientY) {
+                if (fullScale > 1.05) {
+                    resetFullZoom();
+                    return;
+                }
+                const stageW = fullStage.clientWidth || window.innerWidth;
+                const stageH = fullStage.clientHeight || window.innerHeight;
+                const baseH = fullImg.offsetHeight || stageH;
+                // For wide panoramas on tall/portrait screens, zoom enough so the panorama fills ~85% of viewport height
+                const fillHeightScale = baseH > 0 ? (stageH * 0.85) / baseH : 2.2;
+                fullScale = Math.max(2.2, Math.min(4, fillHeightScale));
+                if (typeof clientX === 'number' && typeof clientY === 'number') {
+                    fullPanX = (stageW / 2 - clientX) * (fullScale - 1);
+                    fullPanY = (stageH / 2 - clientY) * (fullScale - 1);
+                } else {
+                    fullPanX = 0;
+                    fullPanY = 0;
+                }
+                applyFullTransform();
+            }
+
+            function syncFullLightboxPhoto() {
+                if (!activePlace) return;
+                const photo = activePlace.photos[activePhotoIdx];
+                const total = activePlace.photos.length;
+                resetFullZoom();
+                fullImg.src = photo.src;
+                fullImg.alt = photo.caption || activePlace.name;
+                fullCaption.innerHTML = total > 1
+                    ? `${activePlace.name}<small>${activePhotoIdx + 1} / ${total}</small>`
+                    : activePlace.name;
+                fullPrev.hidden = total <= 1;
+                fullNext.hidden = total <= 1;
+            }
+
+            function openFullLightbox() {
+                if (!activePlace) return;
+                syncFullLightboxPhoto();
+                fullLightbox.classList.add('is-open');
+                fullLightbox.setAttribute('aria-hidden', 'false');
+                fullClose.focus();
+            }
+
+            function closeFullLightbox() {
+                if (!fullLightbox.classList.contains('is-open')) return;
+                fullLightbox.classList.remove('is-open');
+                fullLightbox.setAttribute('aria-hidden', 'true');
+                resetFullZoom();
+                if (lightbox.classList.contains('is-open')) {
+                    frameExpandBtn.focus();
+                }
+            }
 
             let activePlace = null;
             let activePhotoIdx = 0;
@@ -1678,6 +2136,11 @@
 
             function closeLightbox(options = {}) {
                 const { syncUrl = true } = options;
+                if (fullLightbox.classList.contains('is-open')) {
+                    fullLightbox.classList.remove('is-open');
+                    fullLightbox.setAttribute('aria-hidden', 'true');
+                    resetFullZoom();
+                }
                 renderToken++;
                 if (syncUrl) {
                     syncPhotoUrl(null, 0, false);
@@ -1694,11 +2157,81 @@
                 activePhotoIdx = (activePhotoIdx + delta + total) % total;
                 syncPhotoUrl(activePlace, activePhotoIdx, false);
                 renderLightboxPhoto(false);
+                if (fullLightbox.classList.contains('is-open')) {
+                    syncFullLightboxPhoto();
+                }
             }
 
             frameClose.addEventListener('click', () => closeLightbox());
             framePrev.addEventListener('click', () => stepPhoto(-1));
             frameNext.addEventListener('click', () => stepPhoto(1));
+            frameExpandBtn.addEventListener('click', () => openFullLightbox());
+            if (frameWindow) {
+                frameWindow.addEventListener('click', () => {
+                    if (activePlace) openFullLightbox();
+                });
+            }
+
+            fullClose.addEventListener('click', () => closeFullLightbox());
+            fullZoomToggle.addEventListener('click', () => toggleFullZoom());
+            fullPrev.addEventListener('click', () => stepPhoto(-1));
+            fullNext.addEventListener('click', () => stepPhoto(1));
+
+            fullStage.addEventListener('pointerdown', (e) => {
+                if (e.target === fullStage && fullScale <= 1.05) {
+                    closeFullLightbox();
+                    return;
+                }
+                if (e.target !== fullImg) return;
+                activeFullPointerId = e.pointerId;
+                fullDragMoved = false;
+                fullDragStartX = e.clientX;
+                fullDragStartY = e.clientY;
+                fullPanStartX = fullPanX;
+                fullPanStartY = fullPanY;
+                if (fullScale > 1.05) {
+                    isFullDragging = true;
+                    fullLightbox.classList.add('is-dragging');
+                    try { fullStage.setPointerCapture(e.pointerId); } catch (_) {}
+                }
+            });
+
+            fullStage.addEventListener('pointermove', (e) => {
+                if (!isFullDragging || e.pointerId !== activeFullPointerId) return;
+                const dx = e.clientX - fullDragStartX;
+                const dy = e.clientY - fullDragStartY;
+                if (Math.hypot(dx, dy) > 5) fullDragMoved = true;
+                fullPanX = fullPanStartX + dx;
+                fullPanY = fullPanStartY + dy;
+                applyFullTransform();
+            });
+
+            const endFullDrag = (e) => {
+                if (activeFullPointerId !== null && e.pointerId !== activeFullPointerId) return;
+                const wasDragging = isFullDragging;
+                const moved = fullDragMoved;
+                isFullDragging = false;
+                activeFullPointerId = null;
+                fullLightbox.classList.remove('is-dragging');
+                if (e.target === fullImg && !moved) {
+                    toggleFullZoom(e.clientX, e.clientY);
+                } else if (wasDragging) {
+                    applyFullTransform();
+                }
+            };
+
+            fullStage.addEventListener('pointerup', endFullDrag);
+            fullStage.addEventListener('pointercancel', () => {
+                isFullDragging = false;
+                activeFullPointerId = null;
+                fullLightbox.classList.remove('is-dragging');
+            });
+
+            window.addEventListener('resize', () => {
+                if (fullLightbox.classList.contains('is-open')) {
+                    applyFullTransform();
+                }
+            }, { passive: true });
 
             lightbox.addEventListener('transitionend', (e) => {
                 if (e.target !== lightbox || lightbox.classList.contains('is-open')) return;
@@ -1718,6 +2251,15 @@
             });
 
             document.addEventListener('keydown', (e) => {
+                if (fullLightbox.classList.contains('is-open')) {
+                    if (e.key === 'Escape') {
+                        e.preventDefault();
+                        closeFullLightbox();
+                    }
+                    if (e.key === 'ArrowLeft') stepPhoto(-1);
+                    if (e.key === 'ArrowRight') stepPhoto(1);
+                    return;
+                }
                 if (!lightbox.classList.contains('is-open')) return;
                 if (e.key === 'Escape') closeLightbox();
                 if (e.key === 'ArrowLeft') stepPhoto(-1);
@@ -1786,18 +2328,82 @@
                     material.needsUpdate = true;
                 }
 
-                function startAltitude() {
-                    return window.innerWidth <= 767 ? 3.2 : 2.15;
+                function idealAltitude(w, h) {
+                    const aspect = w / Math.max(h, 1);
+                    if (aspect < 1) {
+                        return Math.min(3.4, 2.15 + (1 - aspect) * 2.0);
+                    }
+                    return 2.15;
                 }
 
-                function sizeGlobe() {
-                    globe.width(window.innerWidth);
-                    globe.height(window.innerHeight);
+                function getViewportSize() {
+                    const rect = mapEl.getBoundingClientRect();
+                    const w = Math.round(rect.width || (window.visualViewport && window.visualViewport.width) || window.innerWidth);
+                    const h = Math.round(rect.height || (window.visualViewport && window.visualViewport.height) || window.innerHeight);
+                    return { w: Math.max(1, w), h: Math.max(1, h) };
+                }
+
+                function startAltitude() {
+                    const { w, h } = getViewportSize();
+                    return idealAltitude(w, h);
+                }
+
+                let lastGlobeW = 0;
+                let lastGlobeH = 0;
+                let lastIdealAlt = null;
+
+                function sizeGlobe(adjustAltitude = true) {
+                    const { w, h } = getViewportSize();
+                    if (w === lastGlobeW && h === lastGlobeH) return;
+
+                    const prevW = lastGlobeW;
+                    const prevH = lastGlobeH;
+                    const prevIdeal = lastIdealAlt;
+                    const nextIdeal = idealAltitude(w, h);
+
+                    lastGlobeW = w;
+                    lastGlobeH = h;
+                    lastIdealAlt = nextIdeal;
+
+                    globe.width(w);
+                    globe.height(h);
+
+                    const camera = globe.camera && globe.camera();
+                    if (camera) {
+                        camera.aspect = w / h;
+                        camera.updateProjectionMatrix();
+                    }
+
+                    const renderer = globe.renderer && globe.renderer();
+                    if (renderer && typeof renderer.setSize === 'function') {
+                        renderer.setSize(w, h);
+                    }
+
+                    // Keep orbit target locked on Earth's center so orientation changes never drift off-center
+                    if (globeControls && globeControls.target && typeof globeControls.target.set === 'function') {
+                        globeControls.target.set(0, 0, 0);
+                    }
+
+                    // When rotating between portrait and landscape, scale camera altitude proportionally
+                    // while preserving the exact lat/lng the user is looking at
+                    if (adjustAltitude && prevW > 0 && prevH > 0 && prevIdeal && Math.abs(nextIdeal - prevIdeal) > 0.08) {
+                        const pov = globe.pointOfView();
+                        if (pov && typeof pov.altitude === 'number') {
+                            const scaledAlt = Math.max(0.6, Math.min(4.2, pov.altitude * (nextIdeal / prevIdeal)));
+                            globe.pointOfView({ lat: pov.lat, lng: pov.lng, altitude: scaledAlt }, 0);
+                        }
+                    }
+
+                    if (globeControls && typeof globeControls.update === 'function') {
+                        globeControls.update();
+                    }
                 }
 
                 function focusPlace(place, animate = true) {
                     const currentPov = globe.pointOfView();
-                    const targetAlt = Math.min(currentPov.altitude || 2.1, 1.65);
+                    const { w, h } = getViewportSize();
+                    const baseAlt = idealAltitude(w, h);
+                    const targetAlt = Math.min(currentPov.altitude || baseAlt, baseAlt * 0.78);
                     globe.pointOfView(
                         { lat: place.lat, lng: place.lng, altitude: targetAlt },
                         animate && !reducedMotion ? 700 : 0
@@ -1967,7 +2573,7 @@
                 const initialTarget = readPhotoParamFromUrl();
                 if (initialTarget) {
                     globe.pointOfView(
-                        { lat: initialTarget.place.lat, lng: initialTarget.place.lng, altitude: 1.65 },
+                        { lat: initialTarget.place.lat, lng: initialTarget.place.lng, altitude: startAltitude() * 0.78 },
                         0
                     );
                 } else {
@@ -2003,7 +2609,26 @@
                     mapEl.classList.add('is-ready');
                 });
 
-                window.addEventListener('resize', sizeGlobe);
+                let resizeTimers = [];
+                function scheduleGlobeResize() {
+                    sizeGlobe(true);
+                    resizeTimers.forEach((id) => clearTimeout(id));
+                    resizeTimers = [
+                        setTimeout(() => sizeGlobe(true), 120),
+                        setTimeout(() => sizeGlobe(true), 320)
+                    ];
+                    requestAnimationFrame(() => sizeGlobe(true));
+                }
+
+                window.addEventListener('resize', scheduleGlobeResize, { passive: true });
+                window.addEventListener('orientationchange', scheduleGlobeResize, { passive: true });
+                if (window.visualViewport) {
+                    window.visualViewport.addEventListener('resize', scheduleGlobeResize, { passive: true });
+                }
+                if (typeof ResizeObserver === 'function') {
+                    const ro = new ResizeObserver(() => sizeGlobe(true));
+                    ro.observe(mapEl);
+                }
             }
 
             if (document.readyState === 'loading') {

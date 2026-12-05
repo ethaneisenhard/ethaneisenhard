@@ -65,7 +65,7 @@
             position: relative;
         }
 
-        /* === Earth Flower of Life Loading Screen === */
+        /* === World Map Space Loading Screen === */
         .earth-loader {
             position: fixed;
             inset: 0;
@@ -73,26 +73,16 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background-color: #07121b;
+            background-color: #070b14;
+            background-image: radial-gradient(
+                ellipse 68% 54% at 50% 50%,
+                rgba(124, 58, 237, 0.13) 0%,
+                rgba(142, 197, 255, 0.06) 44%,
+                transparent 74%
+            );
             overflow: hidden;
             opacity: 1;
-            transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s ease;
-            --fol-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='69.282' viewBox='0 0 40 69.282'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.15'%3E%3Ccircle cx='-40' cy='0' r='40'/%3E%3Ccircle cx='0' cy='0' r='40'/%3E%3Ccircle cx='40' cy='0' r='40'/%3E%3Ccircle cx='80' cy='0' r='40'/%3E%3Ccircle cx='-40' cy='69.282' r='40'/%3E%3Ccircle cx='0' cy='69.282' r='40'/%3E%3Ccircle cx='40' cy='69.282' r='40'/%3E%3Ccircle cx='80' cy='69.282' r='40'/%3E%3Ccircle cx='-20' cy='-34.641' r='40'/%3E%3Ccircle cx='20' cy='-34.641' r='40'/%3E%3Ccircle cx='60' cy='-34.641' r='40'/%3E%3Ccircle cx='-20' cy='34.641' r='40'/%3E%3Ccircle cx='20' cy='34.641' r='40'/%3E%3Ccircle cx='60' cy='34.641' r='40'/%3E%3Ccircle cx='-20' cy='103.923' r='40'/%3E%3Ccircle cx='20' cy='103.923' r='40'/%3E%3Ccircle cx='60' cy='103.923' r='40'/%3E%3C/g%3E%3C/svg%3E");
-        }
-
-        .earth-loader::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            background-color: #36b59d;
-            opacity: 0.08;
-            -webkit-mask-image: var(--fol-tile);
-            mask-image: var(--fol-tile);
-            -webkit-mask-repeat: repeat;
-            mask-repeat: repeat;
-            -webkit-mask-size: 28px 48.5px;
-            mask-size: 28px 48.5px;
+            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s ease;
         }
 
         .earth-loader.is-done {
@@ -101,7 +91,7 @@
             pointer-events: none;
         }
 
-        .earth-loader__fol {
+        .earth-loader__map {
             position: absolute;
             inset: 0;
             width: 100%;
@@ -114,7 +104,58 @@
             position: absolute;
             inset: 0;
             pointer-events: none;
-            background: radial-gradient(circle at 50% 48%, transparent 28%, rgba(7, 18, 27, 0.78) 100%);
+            background: radial-gradient(circle at 50% 50%, transparent 32%, rgba(7, 11, 20, 0.82) 100%);
+        }
+
+        .earth-loader__center {
+            position: relative;
+            z-index: 2;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 13px 28px;
+            border-radius: 999px;
+            background: rgba(7, 11, 20, 0.72);
+            border: 1px solid rgba(142, 197, 255, 0.24);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow:
+                0 12px 40px rgba(3, 6, 14, 0.72),
+                0 0 32px rgba(124, 58, 237, 0.16),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .earth-loader__text {
+            display: inline-flex;
+            align-items: baseline;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: clamp(18px, 2.4vw, 24px);
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            line-height: 1.1;
+            color: var(--text);
+            white-space: nowrap;
+        }
+
+        .earth-loader__text .wl-char {
+            display: inline-block;
+            will-change: transform;
+        }
+
+        .earth-loader__text .wl-char--space {
+            width: 0.32em;
+        }
+
+        .earth-loader__text .wl-ellipsis {
+            display: inline-flex;
+            margin-left: 2px;
+            gap: 1px;
+        }
+
+        .earth-loader__text .wl-dot {
+            color: #c4b5fd;
         }
 
         /* === Full-viewport 3D Globe over Space Starfield === */
@@ -1093,6 +1134,52 @@
             transform: translateX(-50%) translateY(0);
         }
 
+        /* Compact macOS-style dock label pill for non-brand icons */
+        .dock-label {
+            position: absolute;
+            bottom: calc(100% + 22px);
+            left: 50%;
+            transform: translateX(-50%) translateY(5px);
+            white-space: nowrap;
+            padding: 5px 11px;
+            background: rgba(15, 18, 24, 0.86);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 999px;
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            line-height: 1.2;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+            z-index: 15;
+        }
+
+        .dock-label::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-top: 6px solid rgba(15, 18, 24, 0.86);
+        }
+
+        .dock-item:hover .dock-label,
+        .dock-item:focus-within .dock-label {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+
         .dock-profile--mobile {
             display: none;
         }
@@ -1296,7 +1383,8 @@
             .full-lightbox,
             .full-lightbox-img,
             .globe-pin,
-            .globe-pin-label {
+            .globe-pin-label,
+            .dock-label {
                 transition: none;
             }
         }
@@ -1304,10 +1392,19 @@
 </head>
 
 <body>
-    <div class="earth-loader" id="earthLoader" aria-label="Loading">
-        <svg class="earth-loader__fol" id="earthFolSvg" aria-hidden="true"></svg>
+    <div class="earth-loader" id="earthLoader" aria-label="Connecting to the world">
+        <canvas class="earth-loader__map" id="earthMapCanvas" aria-hidden="true"></canvas>
         <div class="earth-loader__vignette" aria-hidden="true"></div>
+        <div class="earth-loader__center" role="status" aria-live="polite">
+            <span class="earth-loader__text" id="earthLoaderText" data-text="Connecting to the world">Connecting to the world</span>
+        </div>
     </div>
+    <script src="assets/world-map-loader.js"></script>
+    <script>
+        window.__worldMapLoader = window.initWorldMapLoader
+            ? window.initWorldMapLoader({ canvas: 'earthMapCanvas', textEl: 'earthLoaderText', theme: 'space' })
+            : { stop() {} };
+    </script>
 
     <!-- Full-viewport 3D Earth Globe suspended in space -->
     <main class="globe-stage" aria-label="Interactive world globe with photography locations">
@@ -1434,6 +1531,7 @@
             <a class="dock-button" data-app="portfolio" href="/portfolio/" aria-label="Portfolio">
                 <img src="icons/portfolio.svg" alt="">
             </a>
+            <span class="dock-label" role="tooltip">Portfolio</span>
         </div>
         <div class="dock-item">
             <a class="dock-button" data-app="instagram" href="https://instagram.com/ethan.eisenhard" target="_blank"
@@ -1467,9 +1565,10 @@
         </div>
         <div class="dock-item">
             <a class="dock-button" data-app="print" href="https://digital-air-media.printful.me/" target="_blank"
-                rel="noopener" aria-label="Print shop">
+                rel="noopener" aria-label="Print Shop">
                 <img src="icons/print.svg" alt="">
             </a>
+            <span class="dock-label" role="tooltip">Print Shop</span>
         </div>
         <div class="dock-item">
             <a class="dock-button" data-app="spotify"
@@ -2421,81 +2520,13 @@
                 clearSceneFill();
 
                 const earthLoader = document.getElementById('earthLoader');
-                const earthFolSvg = document.getElementById('earthFolSvg');
-                let folAnimId = 0;
-
-                // Animated Earth-toned Flower of Life diagonal wave (ocean teal -> emerald -> sky blue)
-                if (earthFolSvg) {
-                    const NS = 'http://www.w3.org/2000/svg';
-                    const vw = Math.max(window.innerWidth || 1280, 360);
-                    const vh = Math.max(window.innerHeight || 800, 500);
-                    earthFolSvg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
-                    const maxDiag = vw * 0.78 + vh * 0.62;
-                    const FOL_R = 28, DX = 28, DY = 24.25, SIGMA = 220, BAND = 540;
-                    const circles = [];
-                    const frag = document.createDocumentFragment();
-                    let rowIdx = 0;
-                    for (let fy = -FOL_R; fy <= vh + FOL_R; fy += DY) {
-                        const xOff = rowIdx % 2 === 1 ? DX * 0.5 : 0;
-                        for (let fx = -FOL_R + xOff; fx <= vw + FOL_R; fx += DX) {
-                            const c = document.createElementNS(NS, 'circle');
-                            c.setAttribute('cx', fx.toFixed(1));
-                            c.setAttribute('cy', fy.toFixed(1));
-                            c.setAttribute('r', String(FOL_R));
-                            c.setAttribute('fill', 'none');
-                            c.setAttribute('stroke', '#2a8f85');
-                            c.setAttribute('stroke-opacity', '0.07');
-                            c.setAttribute('stroke-width', '0.85');
-                            frag.appendChild(c);
-                            circles.push({ el: c, y: fy, diag: fx * 0.78 + fy * 0.62 + Math.sin(fy * 0.0028) * 14, hot: false });
-                        }
-                        rowIdx++;
-                    }
-                    earthFolSvg.appendChild(frag);
-                    let wavePos = -320, frame = 0;
-                    const lerpC = (a, b, t) => Math.round(a + (b - a) * t);
-                    const stepFol = () => {
-                        frame++;
-                        const intro = Math.min(1, frame / 18);
-                        wavePos += 6.4;
-                        if (wavePos > maxDiag + 540) wavePos = -360;
-                        for (let i = 0; i < circles.length; i++) {
-                            const n = circles[i];
-                            const d = n.diag - wavePos;
-                            if (d > -BAND && d < BAND) {
-                                const bell = Math.exp(-(d * d) / (2 * SIGMA * SIGMA)) * intro;
-                                let r, g, b;
-                                if (bell < 0.6) {
-                                    const t1 = bell / 0.6;
-                                    r = lerpC(42, 74, t1); g = lerpC(143, 206, t1); b = lerpC(133, 168, t1);
-                                } else {
-                                    const t2 = (bell - 0.6) / 0.4;
-                                    r = lerpC(74, 156, t2); g = lerpC(206, 226, t2); b = lerpC(168, 255, t2);
-                                }
-                                n.el.setAttribute('cy', (n.y - bell * 2.4).toFixed(1));
-                                n.el.setAttribute('r', (FOL_R + bell * 1.4).toFixed(2));
-                                n.el.setAttribute('stroke', `rgb(${r},${g},${b})`);
-                                n.el.setAttribute('stroke-opacity', (0.07 + bell * 0.46).toFixed(3));
-                                n.el.setAttribute('stroke-width', (0.85 + bell * 0.68).toFixed(2));
-                                n.hot = true;
-                            } else if (n.hot) {
-                                n.el.setAttribute('cy', n.y.toFixed(1));
-                                n.el.setAttribute('r', String(FOL_R));
-                                n.el.setAttribute('stroke', '#2a8f85');
-                                n.el.setAttribute('stroke-opacity', '0.07');
-                                n.el.setAttribute('stroke-width', '0.85');
-                                n.hot = false;
-                            }
-                        }
-                        folAnimId = requestAnimationFrame(stepFol);
-                    };
-                    folAnimId = requestAnimationFrame(stepFol);
-                }
 
                 const hideEarthLoader = () => {
                     if (earthLoader && !earthLoader.classList.contains('is-done')) {
                         earthLoader.classList.add('is-done');
-                        setTimeout(() => { if (folAnimId) cancelAnimationFrame(folAnimId); }, 500);
+                        setTimeout(() => {
+                            if (window.__worldMapLoader) window.__worldMapLoader.stop();
+                        }, 600);
                         // Warm cover photos for all pins in the background so lightboxes open immediately with images ready
                         PLACES.forEach((p) => {
                             if (p.photos && p.photos[0]) preloadPhoto(p.photos[0].src);

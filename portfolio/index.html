@@ -678,7 +678,7 @@
             background: var(--book-accent, var(--book-cover, #264e4d));
         }
 
-        /* === Earth Flower of Life Loading Screen === */
+        /* === World Map Portfolio Loading Screen === */
         .loader {
             position: fixed;
             inset: 0;
@@ -686,26 +686,16 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background-color: #07121b;
+            background-color: #0d1d1b;
+            background-image: radial-gradient(
+                ellipse 68% 54% at 50% 50%,
+                rgba(212, 170, 106, 0.11) 0%,
+                rgba(46, 125, 110, 0.1) 46%,
+                transparent 76%
+            );
             overflow: hidden;
             opacity: 1;
-            transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s ease;
-            --fol-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='69.282' viewBox='0 0 40 69.282'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.15'%3E%3Ccircle cx='-40' cy='0' r='40'/%3E%3Ccircle cx='0' cy='0' r='40'/%3E%3Ccircle cx='40' cy='0' r='40'/%3E%3Ccircle cx='80' cy='0' r='40'/%3E%3Ccircle cx='-40' cy='69.282' r='40'/%3E%3Ccircle cx='0' cy='69.282' r='40'/%3E%3Ccircle cx='40' cy='69.282' r='40'/%3E%3Ccircle cx='80' cy='69.282' r='40'/%3E%3Ccircle cx='-20' cy='-34.641' r='40'/%3E%3Ccircle cx='20' cy='-34.641' r='40'/%3E%3Ccircle cx='60' cy='-34.641' r='40'/%3E%3Ccircle cx='-20' cy='34.641' r='40'/%3E%3Ccircle cx='20' cy='34.641' r='40'/%3E%3Ccircle cx='60' cy='34.641' r='40'/%3E%3Ccircle cx='-20' cy='103.923' r='40'/%3E%3Ccircle cx='20' cy='103.923' r='40'/%3E%3Ccircle cx='60' cy='103.923' r='40'/%3E%3C/g%3E%3C/svg%3E");
-        }
-
-        .loader::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            background-color: #36b59d;
-            opacity: 0.08;
-            -webkit-mask-image: var(--fol-tile);
-            mask-image: var(--fol-tile);
-            -webkit-mask-repeat: repeat;
-            mask-repeat: repeat;
-            -webkit-mask-size: 28px 48.5px;
-            mask-size: 28px 48.5px;
+            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s ease;
         }
 
         .loader.is-done {
@@ -714,7 +704,7 @@
             pointer-events: none;
         }
 
-        .loader__fol {
+        .loader__map {
             position: absolute;
             inset: 0;
             width: 100%;
@@ -727,7 +717,58 @@
             position: absolute;
             inset: 0;
             pointer-events: none;
-            background: radial-gradient(circle at 50% 48%, transparent 28%, rgba(7, 18, 27, 0.78) 100%);
+            background: radial-gradient(circle at 50% 50%, transparent 32%, rgba(11, 18, 16, 0.84) 100%);
+        }
+
+        .loader__center {
+            position: relative;
+            z-index: 2;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 13px 28px;
+            border-radius: 999px;
+            background: rgba(15, 24, 21, 0.76);
+            border: 1px solid rgba(212, 170, 106, 0.28);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow:
+                0 12px 40px rgba(7, 12, 10, 0.72),
+                0 0 32px rgba(212, 170, 106, 0.12),
+                inset 0 1px 0 rgba(245, 239, 228, 0.08);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .loader__text {
+            display: inline-flex;
+            align-items: baseline;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: clamp(18px, 2.4vw, 24px);
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            line-height: 1.1;
+            color: var(--text);
+            white-space: nowrap;
+        }
+
+        .loader__text .wl-char {
+            display: inline-block;
+            will-change: transform;
+        }
+
+        .loader__text .wl-char--space {
+            width: 0.32em;
+        }
+
+        .loader__text .wl-ellipsis {
+            display: inline-flex;
+            margin-left: 2px;
+            gap: 1px;
+        }
+
+        .loader__text .wl-dot {
+            color: #ebd09d;
         }
 
         @media (max-width: 860px) {
@@ -766,10 +807,19 @@
 </head>
 
 <body>
-    <div class="loader" id="loader" aria-label="Loading">
-        <svg class="loader__fol" id="portfolioFolSvg" aria-hidden="true"></svg>
+    <div class="loader" id="loader" aria-label="Loading Portfolio">
+        <canvas class="loader__map" id="portfolioMapCanvas" aria-hidden="true"></canvas>
         <div class="loader__vignette" aria-hidden="true"></div>
+        <div class="loader__center" role="status" aria-live="polite">
+            <span class="loader__text" id="portfolioLoaderText" data-text="Loading Portfolio">Loading Portfolio</span>
+        </div>
     </div>
+    <script src="../assets/world-map-loader.js"></script>
+    <script>
+        window.__worldMapLoader = window.initWorldMapLoader
+            ? window.initWorldMapLoader({ canvas: 'portfolioMapCanvas', textEl: 'portfolioLoaderText', theme: 'portfolio' })
+            : { stop() {} };
+    </script>
 
     <div id="canvas-wrap" aria-label="Interactive 3D portfolio bookcase"></div>
 
@@ -1804,76 +1854,6 @@
         // ============================================================
         const canvasWrap = document.getElementById('canvas-wrap');
         const loaderEl = document.getElementById('loader');
-        const portfolioFolSvg = document.getElementById('portfolioFolSvg');
-        let folAnimId = 0;
-
-        // Animated Earth-toned Flower of Life diagonal wave (ocean teal -> emerald -> sky blue)
-        if (portfolioFolSvg) {
-            const NS = 'http://www.w3.org/2000/svg';
-            const vw = Math.max(window.innerWidth || 1280, 360);
-            const vh = Math.max(window.innerHeight || 800, 500);
-            portfolioFolSvg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
-            const maxDiag = vw * 0.78 + vh * 0.62;
-            const FOL_R = 28, DX = 28, DY = 24.25, SIGMA = 220, BAND = 540;
-            const circles = [];
-            const frag = document.createDocumentFragment();
-            let rowIdx = 0;
-            for (let fy = -FOL_R; fy <= vh + FOL_R; fy += DY) {
-                const xOff = rowIdx % 2 === 1 ? DX * 0.5 : 0;
-                for (let fx = -FOL_R + xOff; fx <= vw + FOL_R; fx += DX) {
-                    const c = document.createElementNS(NS, 'circle');
-                    c.setAttribute('cx', fx.toFixed(1));
-                    c.setAttribute('cy', fy.toFixed(1));
-                    c.setAttribute('r', String(FOL_R));
-                    c.setAttribute('fill', 'none');
-                    c.setAttribute('stroke', '#2a8f85');
-                    c.setAttribute('stroke-opacity', '0.07');
-                    c.setAttribute('stroke-width', '0.85');
-                    frag.appendChild(c);
-                    circles.push({ el: c, y: fy, diag: fx * 0.78 + fy * 0.62 + Math.sin(fy * 0.0028) * 14, hot: false });
-                }
-                rowIdx++;
-            }
-            portfolioFolSvg.appendChild(frag);
-            let wavePos = -320, frame = 0;
-            const lerpC = (a, b, t) => Math.round(a + (b - a) * t);
-            const stepFol = () => {
-                frame++;
-                const intro = Math.min(1, frame / 18);
-                wavePos += 6.4;
-                if (wavePos > maxDiag + 540) wavePos = -360;
-                for (let i = 0; i < circles.length; i++) {
-                    const n = circles[i];
-                    const d = n.diag - wavePos;
-                    if (d > -BAND && d < BAND) {
-                        const bell = Math.exp(-(d * d) / (2 * SIGMA * SIGMA)) * intro;
-                        let r, g, b;
-                        if (bell < 0.6) {
-                            const t1 = bell / 0.6;
-                            r = lerpC(42, 74, t1); g = lerpC(143, 206, t1); b = lerpC(133, 168, t1);
-                        } else {
-                            const t2 = (bell - 0.6) / 0.4;
-                            r = lerpC(74, 156, t2); g = lerpC(206, 226, t2); b = lerpC(168, 255, t2);
-                        }
-                        n.el.setAttribute('cy', (n.y - bell * 2.4).toFixed(1));
-                        n.el.setAttribute('r', (FOL_R + bell * 1.4).toFixed(2));
-                        n.el.setAttribute('stroke', `rgb(${r},${g},${b})`);
-                        n.el.setAttribute('stroke-opacity', (0.07 + bell * 0.46).toFixed(3));
-                        n.el.setAttribute('stroke-width', (0.85 + bell * 0.68).toFixed(2));
-                        n.hot = true;
-                    } else if (n.hot) {
-                        n.el.setAttribute('cy', n.y.toFixed(1));
-                        n.el.setAttribute('r', String(FOL_R));
-                        n.el.setAttribute('stroke', '#2a8f85');
-                        n.el.setAttribute('stroke-opacity', '0.07');
-                        n.el.setAttribute('stroke-width', '0.85');
-                        n.hot = false;
-                    }
-                }
-                folAnimId = requestAnimationFrame(stepFol);
-            };
-            folAnimId = requestAnimationFrame(stepFol);
-        }
 
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(0x132b29);
@@ -3012,7 +2992,9 @@
         requestAnimationFrame(() => {
             setTimeout(() => {
                 loaderEl.classList.add('is-done');
-                setTimeout(() => { if (folAnimId) cancelAnimationFrame(folAnimId); }, 500);
+                setTimeout(() => {
+                    if (window.__worldMapLoader) window.__worldMapLoader.stop();
+                }, 600);
             }, 420);
         });
     </script>

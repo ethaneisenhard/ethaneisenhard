@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="Ethan Eisenhard — Interactive 3D library bookshelf portfolio of companies and side projects.">
     <meta name="author" content="Ethan Joshua Eisenhard">
     <meta name="robots" content="index, follow">
@@ -36,7 +36,9 @@
             padding: 0;
             width: 100%;
             height: 100%;
+            height: 100dvh;
             overflow: hidden;
+            overscroll-behavior: none;
             background: var(--bg);
             color: var(--text);
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -46,9 +48,10 @@
         #canvas-wrap {
             position: fixed;
             inset: 0;
-            width: 100vw;
-            height: 100vh;
+            width: 100%;
+            height: 100%;
             z-index: 1;
+            touch-action: none;
         }
 
         /* === Top Floating HUD === */
@@ -232,7 +235,7 @@
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
-            will-change: opacity;
+            overscroll-behavior: none;
         }
 
         .reader-backdrop.is-open {
@@ -242,11 +245,12 @@
 
         .book-frame {
             position: relative;
-            width: 100vw;
-            height: 100vh;
+            width: 100%;
+            height: 100%;
             display: flex;
             flex-direction: column;
             background: transparent;
+            overflow: hidden;
         }
 
         .browser-frame-wrap {
@@ -257,14 +261,18 @@
             min-height: 0;
             background: transparent;
             overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+            touch-action: pan-y;
             transition: background-color 0.25s ease;
         }
 
         /* Transparent editorial scroll layer sitting directly on top of the live 3D open book */
         .site-showcase {
             position: relative;
-            min-height: 100vh;
-            padding: 56px 28px 128px;
+            min-height: 100%;
+            padding: 56px 28px calc(128px + env(safe-area-inset-bottom, 0px));
             background: transparent;
             color: var(--modal-ink, var(--paper-ink));
         }
@@ -427,7 +435,7 @@
         /* Floating Bottom Dock Pill over the Full-Screen Book Website */
         .book-bottom-bar {
             position: fixed;
-            bottom: 22px;
+            bottom: calc(22px + env(safe-area-inset-bottom, 0px));
             left: 50%;
             transform: translateX(-50%);
             z-index: 60;
@@ -508,7 +516,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 24px;
+            padding: 24px 20px calc(24px + env(safe-area-inset-bottom, 0px));
             background: rgba(10, 7, 5, 0.68);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
@@ -528,7 +536,11 @@
             position: relative;
             width: min(560px, 100%);
             max-height: 82vh;
+            max-height: 82dvh;
             overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+            touch-action: pan-y;
             padding: 28px 28px 24px;
             border-radius: 16px;
             background: var(--modal-bg, var(--paper));
@@ -771,9 +783,9 @@
             color: #ebd09d;
         }
 
-        @media (max-width: 860px) {
+        @media (max-width: 860px), (max-height: 520px) and (pointer: coarse) {
             .site-showcase {
-                padding: 28px 16px 112px;
+                padding: calc(20px + env(safe-area-inset-top, 0px)) 16px calc(128px + env(safe-area-inset-bottom, 0px));
                 background:
                     radial-gradient(circle at 18% 8%, color-mix(in srgb, var(--book-accent, #264e4d) 22%, transparent) 0%, transparent 50%),
                     radial-gradient(circle at 86% 78%, color-mix(in srgb, var(--book-accent, #264e4d) 14%, transparent) 0%, transparent 48%),
@@ -783,14 +795,52 @@
             .site-showcase-inner {
                 width: 100%;
                 max-width: 100%;
-                gap: 20px;
+                gap: 18px;
+            }
+
+            .site-showcase-copy {
+                gap: 16px;
+            }
+
+            .site-showcase-brand-logo {
+                height: 34px;
+                max-width: min(220px, 100%);
+            }
+
+            .site-showcase-brand-icon {
+                height: 34px;
+                width: 34px;
+            }
+
+            .site-showcase-title {
+                font-size: clamp(32px, 8vw, 42px);
+            }
+
+            .site-showcase-lead {
+                font-size: 16px;
+                line-height: 1.56;
+            }
+
+            .site-showcase-metric {
+                font-size: 12px;
+                width: 100%;
+            }
+
+            .site-showcase-card {
+                padding: 18px 16px;
+            }
+
+            .site-showcase-card ul {
+                font-size: 14.5px;
+                line-height: 1.55;
+                padding-left: 18px;
             }
 
             .book-bottom-bar {
-                bottom: 14px;
+                bottom: calc(14px + env(safe-area-inset-bottom, 0px));
                 padding: 6px 8px;
                 gap: 6px;
-                max-width: calc(100vw - 20px);
+                max-width: calc(100% - 20px);
             }
 
             .book-bar-btn {
@@ -798,9 +848,21 @@
                 font-size: 11.5px;
             }
 
+            .about-modal-card {
+                padding: 20px 18px 20px;
+            }
+
             .hud-sub,
             .hud-sep {
                 display: none;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .book-bar-btn {
+                padding: 7px 9px;
+                font-size: 11px;
+                gap: 4px;
             }
         }
     </style>
@@ -2650,6 +2712,7 @@
             };
 
             renderEditorialView();
+            browserFrameWrap.scrollTop = 0;
 
             // Populate "What I Built" modal
             spreadSwatch.style.background = book.accent || book.color;
@@ -2729,6 +2792,8 @@
         let orbitX = 0;
         let orbitY = 0;
         let isDragging = false;
+        let pointerDownX = 0;
+        let pointerDownY = 0;
         let dragStartX = 0;
         let dragStartY = 0;
         let dragMoved = false;
@@ -2763,6 +2828,8 @@
             if (activeEntry) return;
             isDragging = true;
             dragMoved = false;
+            pointerDownX = e.clientX;
+            pointerDownY = e.clientY;
             dragStartX = e.clientX;
             dragStartY = e.clientY;
         });
@@ -2773,7 +2840,10 @@
             if (isDragging) {
                 const dx = e.clientX - dragStartX;
                 const dy = e.clientY - dragStartY;
-                if (Math.hypot(dx, dy) > 5) dragMoved = true;
+                const tapThreshold = e.pointerType === 'touch' ? 12 : 5;
+                if (Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY) > tapThreshold) {
+                    dragMoved = true;
+                }
                 orbitX = THREE.MathUtils.clamp(orbitX - dx * 0.005, -1.65, 1.65);
                 orbitY = THREE.MathUtils.clamp(orbitY + dy * 0.0035, -0.7, 0.85);
                 dragStartX = e.clientX;
@@ -2833,6 +2903,10 @@
             }
         });
 
+        window.addEventListener('pointercancel', () => {
+            isDragging = false;
+        });
+
         window.addEventListener('resize', () => {
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
@@ -2848,16 +2922,25 @@
         const endBookPos = new THREE.Vector3(0.16, 0.14, 2.35);
         const endCamPos = new THREE.Vector3();
         const endCamTarget = new THREE.Vector3();
+        let lastFadeStr = '';
+        let lastIsOpen = false;
+        let lastCopyVisible = false;
+        let lastSpinePx = null;
+
+        function isMobileViewport() {
+            return window.innerWidth <= 860
+                || (window.innerHeight <= 520 && window.matchMedia('(pointer: coarse)').matches);
+        }
 
         // Compute exact camera position so the 3D hero plane on the open book aligns pixel-for-pixel
         // with .hero-shot-frame (width = min(960px, 100vw - 56px), top = 56px, aspect = 16:10)!
         function computeHeroMatchedCamera(entry) {
-            const vw = window.innerWidth;
-            const vh = window.innerHeight;
-            const isMobile = vw <= 860;
+            const vw = readerBackdrop.clientWidth || window.innerWidth;
+            const vh = readerBackdrop.clientHeight || window.innerHeight;
+            const isMobile = isMobileViewport();
             const domW = isMobile ? (vw - 32) : Math.min(960, vw * 0.72, vw - 56);
             const domH = domW * (10 / 16);
-            const domTop = isMobile ? 28 : 56;
+            const domTop = isMobile ? 20 : 56;
             const domCenterY = domTop + domH / 2;
 
             // When book is rotated -90° around Y at endBookPos:
@@ -2884,13 +2967,22 @@
             const visW = visH * (vw / vh);
             const spineNdcX = (spineWorldX - heroWorldX) / (visW / 2);
             const spinePx = Math.round((spineNdcX * 0.5 + 0.5) * vw);
-            bookFrame.style.setProperty('--spine-x', `${spinePx}px`);
+            if (spinePx !== lastSpinePx) {
+                lastSpinePx = spinePx;
+                bookFrame.style.setProperty('--spine-x', `${spinePx}px`);
+            }
         }
 
         function animate() {
             requestAnimationFrame(animate);
             const dt = Math.min(clock.getDelta(), 0.05);
             const t = clock.getElapsedTime();
+
+            // When a book is fully open on mobile, the opaque editorial view covers the 3D canvas:
+            // skip per-frame DOM mutations and WebGL rendering so touch scrolling stays silky smooth.
+            if (activeEntry && openT === 1 && targetOpenT === 1 && isMobileViewport()) {
+                return;
+            }
 
             const base = getBaseCameraPos();
 
@@ -2937,17 +3029,23 @@
                 camTarget.lerpVectors(restTarget, endCamTarget, tCam);
 
                 // Seamless handoff to the pixel-matched scrollable DOM hero + borderless text on the live 3D page
-                readerBackdrop.style.opacity = tFade.toFixed(3);
-                activeEntry.heroPlane.visible = tFade < 0.99;
-                if (tFade > 0.01) {
-                    readerBackdrop.classList.add('is-open');
-                } else {
-                    readerBackdrop.classList.remove('is-open');
+                const fadeStr = tFade.toFixed(3);
+                if (fadeStr !== lastFadeStr) {
+                    lastFadeStr = fadeStr;
+                    readerBackdrop.style.opacity = fadeStr;
                 }
-                if (openT >= 0.94 && targetOpenT === 1) {
-                    readerBackdrop.classList.add('is-copy-visible');
-                } else {
-                    readerBackdrop.classList.remove('is-copy-visible');
+                activeEntry.heroPlane.visible = tFade < 0.99;
+
+                const isOpen = tFade > 0.01;
+                if (isOpen !== lastIsOpen) {
+                    lastIsOpen = isOpen;
+                    readerBackdrop.classList.toggle('is-open', isOpen);
+                }
+
+                const isCopyVisible = openT >= 0.94 && targetOpenT === 1;
+                if (isCopyVisible !== lastCopyVisible) {
+                    lastCopyVisible = isCopyVisible;
+                    readerBackdrop.classList.toggle('is-copy-visible', isCopyVisible);
                 }
 
                 // Cleanly release once reverse animation reaches 0

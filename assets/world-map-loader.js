@@ -9,7 +9,7 @@
     const THEMES = {
         space: {
             base: [96, 138, 198],
-            baseAlpha: 0.22,
+            baseAlpha: 0.36,
             mid: [142, 197, 255],
             peak: [196, 181, 253],
             glow: [167, 139, 250],
@@ -18,7 +18,7 @@
         },
         portfolio: {
             base: [96, 156, 140],
-            baseAlpha: 0.22,
+            baseAlpha: 0.36,
             mid: [72, 188, 160],
             peak: [228, 190, 126],
             glow: [212, 170, 106],
@@ -26,6 +26,10 @@
             peakAlpha: 0.96
         }
     };
+
+    function diagonal(col, row) {
+        return col * 0.84 + row * 0.54 + Math.sin(row * 0.14) * 4.5;
+    }
 
     let cachedDots = null;
     function decodeDots() {
@@ -39,7 +43,7 @@
                 const row = (idx / COLS) | 0;
                 const col = idx - row * COLS;
                 // Organic diagonal coordinate for the sweeping wave
-                const diag = col * 0.84 + row * 0.54 + Math.sin(row * 0.14) * 4.5;
+                const diag = diagonal(col, row);
                 dots.push({ col, row, diag });
             }
         }
@@ -125,8 +129,8 @@
         }
 
         function resize() {
-            width = Math.max(window.innerWidth || 1280, 320);
-            height = Math.max(window.innerHeight || 800, 400);
+            width = Math.max(canvas.parentElement.clientWidth, 1);
+            height = Math.max(canvas.parentElement.clientHeight, 1);
             dpr = Math.min(window.devicePixelRatio || 1, 2);
             canvas.width = Math.round(width * dpr);
             canvas.height = Math.round(height * dpr);
@@ -134,13 +138,12 @@
             canvas.style.height = height + "px";
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-            const padX = width < 640 ? 0.96 : 0.92;
-            const padY = width < 640 ? 0.82 : 0.84;
-            cell = Math.min((width * padX) / COLS, (height * padY) / ROWS);
-            baseRadius = Math.max(1.05, cell * 0.34);
+            cell = Math.min(width * 0.94 / COLS, height * 0.64 / ROWS);
+            baseRadius = cell * 0.33;
             offsetX = (width - COLS * cell) * 0.5 + cell * 0.5;
-            offsetY = (height - ROWS * cell) * 0.5 + cell * 0.5;
+            offsetY = height * 0.45 - ROWS * cell * 0.5 + cell * 0.5;
             measureChars();
+            if (reducedMotion) rafId = requestAnimationFrame(drawFrame);
         }
 
         resize();
@@ -154,18 +157,14 @@
         const maxDiag = COLS * 0.84 + ROWS * 0.54;
         const SIGMA = 22;
         const BAND = 62;
-        let wavePos = -34;
+        const start = performance.now();
 
-        // Independent, medium-paced text wave (starts immediately, slightly ahead of the map wave)
-        const TEXT_SIGMA = 2.6;
-        const TEXT_BAND = 7.5;
-        let textWavePos = -2;
-        let frame = 0;
+        // Project the caption onto the middle row so both highlights share one crest.
+        const centerRow = (ROWS - 1) / 2;
 
-        function drawFrame() {
+        function drawFrame(now) {
             if (stopped) return;
-            frame++;
-            const intro = reducedMotion ? 1 : Math.min(1, frame / 20);
+            const elapsed = Math.max(0, now - start) / 1000;
 
             ctx.clearRect(0, 0, width, height);
 
@@ -181,63 +180,55 @@
             }
             ctx.fill();
 
-            if (!reducedMotion) {
-                wavePos += 1.45;
-                if (wavePos > maxDiag + BAND) wavePos = -BAND;
+            // Begin with the Americas illuminated, even on fast loads.
+            const wavePos = reducedMotion ? 82 : (elapsed * 85 + BAND + 38) % (maxDiag + 2 * BAND) - BAND;
 
-                // Illuminated wave crest pass
-                for (let i = 0; i < dots.length; i++) {
-                    const p = dots[i];
-                    const d = p.diag - wavePos;
-                    if (d <= -BAND || d >= BAND) continue;
-
-                    const bell = Math.exp(-(d * d) / (2 * SIGMA * SIGMA)) * intro;
-                    if (bell < 0.03) continue;
-
-                    const x = offsetX + p.col * cell;
-                    const y = offsetY + p.row * cell - bell * (cell * 0.22);
-                    const rad = baseRadius * (1 + bell * 0.42);
-
-                    let r, g, b;
-                    if (bell < 0.58) {
-                        const t1 = bell / 0.58;
-                        r = lerp(theme.base[0], theme.mid[0], t1);
-                        g = lerp(theme.base[1], theme.mid[1], t1);
-                        b = lerp(theme.base[2], theme.mid[2], t1);
-                    } else {
-                        const t2 = (bell - 0.58) / 0.42;
-                        r = lerp(theme.mid[0], theme.peak[0], t2);
-                        g = lerp(theme.mid[1], theme.peak[1], t2);
-                        b = lerp(theme.mid[2], theme.peak[2], t2);
-                    }
-
-                    // Soft halo on brightest crest dots
-                    if (bell > 0.38) {
-                        const glowAlpha = (bell - 0.38) * 0.34;
-                        ctx.fillStyle = "rgba(" + theme.glow[0] + "," + theme.glow[1] + "," + theme.glow[2] + "," + glowAlpha.toFixed(3) + ")";
-                        ctx.beginPath();
-                        ctx.arc(x, y, rad * 2.15, 0, Math.PI * 2);
-                        ctx.fill();
-                    }
-
-                    const alpha = theme.baseAlpha + bell * (theme.peakAlpha - theme.baseAlpha);
-                    ctx.fillStyle = "rgba(" + r + "," + g + "," + b + "," + alpha.toFixed(3) + ")";
+            // Illuminated wave crest pass
+            for (let i = 0; i < dots.length; i++) {
+                const p = dots[i];
+                const d = p.diag - wavePos;
+                if (d <= -BAND || d >= BAND) continue;
+                const bell = Math.exp(-(d * d) / (2 * SIGMA * SIGMA));
+                if (bell < 0.03) continue;
+                const x = offsetX + p.col * cell;
+                const y = offsetY + p.row * cell - bell * (cell * 0.22);
+                const rad = baseRadius * (1 + bell * 0.42);
+                let r, g, b;
+                if (bell < 0.58) {
+                    const t1 = bell / 0.58;
+                    r = lerp(theme.base[0], theme.mid[0], t1);
+                    g = lerp(theme.base[1], theme.mid[1], t1);
+                    b = lerp(theme.base[2], theme.mid[2], t1);
+                } else {
+                    const t2 = (bell - 0.58) / 0.42;
+                    r = lerp(theme.mid[0], theme.peak[0], t2);
+                    g = lerp(theme.mid[1], theme.peak[1], t2);
+                    b = lerp(theme.mid[2], theme.peak[2], t2);
+                }
+                // Soft halo on brightest crest dots
+                if (bell > 0.38) {
+                    const glowAlpha = (bell - 0.38) * 0.34;
+                    ctx.fillStyle = "rgba(" + theme.glow[0] + "," + theme.glow[1] + "," + theme.glow[2] + "," + glowAlpha.toFixed(3) + ")";
                     ctx.beginPath();
-                    ctx.arc(x, y, rad, 0, Math.PI * 2);
+                    ctx.arc(x, y, rad * 2.15, 0, Math.PI * 2);
                     ctx.fill();
                 }
-
-                // Smooth medium-paced text wave in matching theme colors
+                const alpha = theme.baseAlpha + bell * (theme.peakAlpha - theme.baseAlpha);
+                ctx.fillStyle = "rgba(" + r + "," + g + "," + b + "," + alpha.toFixed(3) + ")";
+                ctx.beginPath();
+                ctx.arc(x, y, rad, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            if (!reducedMotion) {
                 if (charNodes.length > 0) {
-                    const textMax = charNodes[charNodes.length - 1].pos;
-                    textWavePos += 0.24;
-                    if (textWavePos > textMax + TEXT_BAND + 6) textWavePos = -TEXT_BAND;
+                    const textMax = Math.max(1, charNodes[charNodes.length - 1].pos);
 
                     for (let i = 0; i < charNodes.length; i++) {
                         const c = charNodes[i];
-                        const d = c.pos - textWavePos;
-                        if (d > -TEXT_BAND && d < TEXT_BAND) {
-                            const bell = Math.exp(-(d * d) / (2 * TEXT_SIGMA * TEXT_SIGMA)) * intro;
+                        const col = (c.pos / textMax) * (COLS - 1);
+                        const d = diagonal(col, centerRow) - wavePos;
+                        if (d > -BAND && d < BAND) {
+                            const bell = Math.exp(-(d * d) / (2 * SIGMA * SIGMA));
                             let r, g, b;
                             if (bell < 0.58) {
                                 const t1 = bell / 0.58;
@@ -253,7 +244,7 @@
                                 g = lerp(mg, theme.peak[1], t2 * 0.85);
                                 b = lerp(mb, theme.peak[2], t2 * 0.85);
                             }
-                            c.el.style.transform = "translateY(" + (-bell * 3.8).toFixed(2) + "px)";
+                            c.el.style.transform = "translateY(" + (-bell * 1.6).toFixed(2) + "px)";
                             c.el.style.color = "rgb(" + r + "," + g + "," + b + ")";
                             c.el.style.textShadow = bell > 0.15
                                 ? "0 0 " + (bell * 15).toFixed(1) + "px rgba(" + theme.glow[0] + "," + theme.glow[1] + "," + theme.glow[2] + "," + (bell * 0.72).toFixed(2) + ")"
@@ -272,7 +263,7 @@
             }
         }
 
-        rafId = requestAnimationFrame(drawFrame);
+        if (!reducedMotion) rafId = requestAnimationFrame(drawFrame);
 
         return {
             stop() {
@@ -284,5 +275,16 @@
         };
     }
 
-    window.initWorldMapLoader = initWorldMapLoader;
+    const overlay = document.querySelector(".arrival");
+    const loader = initWorldMapLoader({
+        canvas: overlay.querySelector("canvas"),
+        textEl: overlay.querySelector(".arrival__status"),
+        theme: overlay.classList.contains("arrival--library") ? "portfolio" : "space"
+    });
+    const observer = new MutationObserver(() => {
+        if (!overlay.classList.contains("is-done")) return;
+        observer.disconnect();
+        setTimeout(loader.stop, 460);
+    });
+    observer.observe(overlay, { attributes: true, attributeFilter: ["class"] });
 })();

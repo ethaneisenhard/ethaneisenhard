@@ -13,6 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <title>Ethan Eisenhard — Portfolio</title>
 
+    <link rel="stylesheet" href="../assets/arrival.css">
     <style>
         :root {
             --bg: #110d0a;
@@ -304,6 +305,12 @@
             display: block;
         }
 
+        .hero-shot-img[src$="cemetery-conversations.jpg"] {
+            object-fit: contain;
+            object-position: center;
+            background: #09131f;
+        }
+
         /* Clean borderless editorial typography directly on the open 3D book page */
         .site-showcase-copy {
             display: flex;
@@ -327,6 +334,7 @@
         }
 
         .site-showcase-brand-row {
+            max-width: 100%;
             display: inline-flex;
             align-items: center;
             gap: 14px;
@@ -363,6 +371,7 @@
         }
 
         .site-showcase-title {
+            overflow-wrap: anywhere;
             margin: 0;
             font-family: 'Cormorant Garamond', Georgia, serif;
             font-size: clamp(40px, 5vw, 58px);
@@ -690,99 +699,6 @@
             background: var(--book-accent, var(--book-cover, #264e4d));
         }
 
-        /* === World Map Portfolio Loading Screen === */
-        .loader {
-            position: fixed;
-            inset: 0;
-            z-index: 100;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background-color: #0d1d1b;
-            background-image: radial-gradient(
-                ellipse 68% 54% at 50% 50%,
-                rgba(212, 170, 106, 0.11) 0%,
-                rgba(46, 125, 110, 0.1) 46%,
-                transparent 76%
-            );
-            overflow: hidden;
-            opacity: 1;
-            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s ease;
-        }
-
-        .loader.is-done {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
-
-        .loader__map {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            display: block;
-        }
-
-        .loader__vignette {
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            background: radial-gradient(circle at 50% 50%, transparent 32%, rgba(11, 18, 16, 0.84) 100%);
-        }
-
-        .loader__center {
-            position: relative;
-            z-index: 2;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 13px 28px;
-            border-radius: 999px;
-            background: rgba(15, 24, 21, 0.76);
-            border: 1px solid rgba(212, 170, 106, 0.28);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            box-shadow:
-                0 12px 40px rgba(7, 12, 10, 0.72),
-                0 0 32px rgba(212, 170, 106, 0.12),
-                inset 0 1px 0 rgba(245, 239, 228, 0.08);
-            pointer-events: none;
-            user-select: none;
-        }
-
-        .loader__text {
-            display: inline-flex;
-            align-items: baseline;
-            font-family: 'Cormorant Garamond', Georgia, serif;
-            font-size: clamp(18px, 2.4vw, 24px);
-            font-weight: 500;
-            letter-spacing: 0.06em;
-            line-height: 1.1;
-            color: var(--text);
-            white-space: nowrap;
-        }
-
-        .loader__text .wl-char {
-            display: inline-block;
-            will-change: transform;
-        }
-
-        .loader__text .wl-char--space {
-            width: 0.32em;
-        }
-
-        .loader__text .wl-ellipsis {
-            display: inline-flex;
-            margin-left: 2px;
-            gap: 1px;
-        }
-
-        .loader__text .wl-dot {
-            color: #ebd09d;
-        }
-
         @media (max-width: 860px), (max-height: 520px) and (pointer: coarse) {
             .site-showcase {
                 padding: calc(20px + env(safe-area-inset-top, 0px)) 16px calc(128px + env(safe-area-inset-bottom, 0px));
@@ -869,19 +785,11 @@
 </head>
 
 <body>
-    <div class="loader" id="loader" aria-label="Loading Portfolio">
-        <canvas class="loader__map" id="portfolioMapCanvas" aria-hidden="true"></canvas>
-        <div class="loader__vignette" aria-hidden="true"></div>
-        <div class="loader__center" role="status" aria-live="polite">
-            <span class="loader__text" id="portfolioLoaderText" data-text="Loading Portfolio">Loading Portfolio</span>
-        </div>
+    <div class="arrival arrival--library" id="loader" role="status">
+        <canvas aria-hidden="true"></canvas>
+        <span class="arrival__status">Loading Portfolio</span>
     </div>
     <script src="../assets/world-map-loader.js"></script>
-    <script>
-        window.__worldMapLoader = window.initWorldMapLoader
-            ? window.initWorldMapLoader({ canvas: 'portfolioMapCanvas', textEl: 'portfolioLoaderText', theme: 'portfolio' })
-            : { stop() {} };
-    </script>
 
     <div id="canvas-wrap" aria-label="Interactive 3D portfolio bookcase"></div>
 
@@ -959,7 +867,7 @@
                 modalPill: 'rgba(255, 82, 168, 0.14)',
                 modalBorder: 'rgba(255, 102, 178, 0.32)',
                 height: 1.44,
-                thickness: 0.34,
+                thickness: 0.29,
                 metric: '+19% paid conv · -27% mobile TTFB · <1.5s LCP',
                 summary: 'Marketing & growth engineering for the all-in-one newsletter, podcast, and creator platform — architecting high-speed Next.js App Router pages, server-side A/B experimentation, custom GSAP motion, automated Playwright visual QA, and a zero-engineering editorial CMS pipeline.',
                 highlights: [
@@ -995,7 +903,7 @@
                 modalPill: 'rgba(124, 217, 87, 0.18)',
                 modalBorder: 'rgba(23, 35, 27, 0.16)',
                 height: 1.4,
-                thickness: 0.32,
+                thickness: 0.28,
                 metric: 'Lighthouse 54 → 96 · LCP 4.1s → 1.4s · +17% paid signups',
                 summary: 'Scaled buffer.com for hundreds of thousands of creators and small businesses — leading a Core Web Vitals turnaround, migrating 3,200+ articles without losing a single SEO ranking, building a flicker-free SSR experimentation engine, and shipping a Marketing Examples-featured pricing redesign.',
                 highlights: [
@@ -1030,7 +938,7 @@
                 modalPill: 'rgba(226, 190, 120, 0.14)',
                 modalBorder: 'rgba(226, 190, 120, 0.3)',
                 height: 1.46,
-                thickness: 0.36,
+                thickness: 0.30,
                 metric: '200+ pages · Mobile Lighthouse 38 → 91 · +28% lead capture',
                 summary: 'Modernized digital home-buying experiences for Fortune\'s #1 luxury home builder across 200+ community and lifestyle pages — combining WCAG 2.0 AA accessibility, 50+ conversion experiments, shared architecture refactors, and full-stack community apps.',
                 highlights: [
@@ -1067,7 +975,7 @@
                 modalPill: 'rgba(232, 196, 104, 0.14)',
                 modalBorder: 'rgba(232, 196, 104, 0.3)',
                 height: 1.42,
-                thickness: 0.36,
+                thickness: 0.30,
                 metric: '35+ card games · Edge Durable Objects + WebSockets',
                 summary: 'An instant-play multiplayer 52-card-deck platform built on Cloudflare\'s edge — share a room code and play 35+ classic card games (War, Hearts, Spades, Bridge, Euchre, Blackjack, Texas Hold\'em, Gin Rummy, Cribbage, Solitaire, and more) in real time with friends or AI bots, zero sign-up or downloads required.',
                 highlights: [
@@ -1101,7 +1009,7 @@
                 modalPill: 'rgba(157, 92, 255, 0.18)',
                 modalBorder: 'rgba(200, 158, 255, 0.32)',
                 height: 1.40,
-                thickness: 0.36,
+                thickness: 0.30,
                 metric: 'Remix 3 + Cloudflare · Native MCP Server + Stripe Ads',
                 summary: 'A map-first group trip & weekend planner paired with a city discovery media platform — combining Zola-style destination search, Luma-quiet private event websites, an AI-native MCP server that lets assistants plan entire trips, and a self-serve Stripe advertiser marketplace.',
                 highlights: [
@@ -1111,6 +1019,72 @@
                     'Self-Serve Advertiser Pipeline: Built a complete venue advertising portal with magic-link auth, creative review & approval queue, and instant Stripe checkout so approved local sponsors go live automatically.'
                 ],
                 tags: ['TypeScript', 'Remix 3', 'Cloudflare Workers', 'MCP Server', 'Stripe', 'Magic-Link Auth', 'Maps']
+            },
+            {
+                id: 'cemetery-conversations',
+                shelf: 'bottom',
+                kind: 'Side Project',
+                name: 'Cemetery Conversations',
+                spineLabel: 'CEMETERY CONVERSATIONS',
+                year: '2026',
+                role: 'Creator & Full-Stack Engineer · 2026',
+                url: 'https://cemeteryconversations.com/',
+                logo: '../icons/brands/cemetery-conversations.svg',
+                logoMode: 'icon',
+                previewImg: '../images/previews/cemetery-conversations.jpg',
+                color: '#102e31',
+                foil: '#9fefd5',
+                accent: '#6ee7b7',
+                accentInk: '#0f172a',
+                pageBg: '#0f172a',
+                modalBg: '#0b2025',
+                modalInk: '#effff8',
+                modalMuted: '#bad5ce',
+                modalPill: 'rgba(110, 231, 183, 0.12)',
+                modalBorder: 'rgba(110, 231, 183, 0.32)',
+                height: 1.46,
+                thickness: 0.30,
+                metric: '10 interactive 3D memorial worlds',
+                summary: 'Families can build a quiet place to remember someone, set a monument in a landscape they loved, and share stories in their own voices.',
+                highlights: [
+                    'Built a 3D editor for shaping and engraving monuments in settings from cherry groves to moonlit forests.',
+                    'Added voice preservation and time capsules so families can leave messages for future visits.',
+                    'Connected physical gravestones to digital memorials through QR plaques, with optional passcodes for private visits.'
+                ],
+                tags: ['Three.js', 'TypeScript', 'Remix', 'Cloudflare Workers']
+            },
+            {
+                id: 'openlibrary',
+                shelf: 'bottom',
+                kind: 'Side Project',
+                name: 'OpenLibrary',
+                spineLabel: 'OPENLIBRARY',
+                year: '2026',
+                role: 'Creator & Full-Stack Engineer · 2026',
+                url: 'https://theopenlibrary.app/',
+                logo: '../icons/brands/openlibrary.svg',
+                logoMode: 'icon',
+                previewImg: '../images/previews/openlibrary.jpg',
+                color: '#59291f',
+                foil: '#ffe1a9',
+                accent: '#ffe1a9',
+                accentInk: '#371d15',
+                pageBg: '#291915',
+                modalBg: '#321c17',
+                modalInk: '#fff5e5',
+                modalMuted: '#ddc5b6',
+                modalPill: 'rgba(255, 225, 169, 0.12)',
+                modalBorder: 'rgba(255, 225, 169, 0.32)',
+                height: 1.38,
+                thickness: 0.28,
+                metric: '3D bookshelves · Book swaps · Reading clubs',
+                summary: 'OpenLibrary turns a photo of your bookshelf into a 3D collection. Readers can track what they want to read, trade books with neighbors, and join a club to discuss their next pick.',
+                highlights: [
+                    'Built a customizable Three.js bookshelf with wood finishes and personal photo backdrops.',
+                    'Added on-device barcode scanning and text recognition so readers can review matches before adding books.',
+                    'Built a map for finding nearby trades with optional city sharing, plus club discussions with spoiler labels and saved drafts.'
+                ],
+                tags: ['React', 'Three.js', 'TanStack Router', 'Tesseract.js', 'Cloudflare Workers', 'D1']
             }
         ];
 
@@ -2065,19 +2039,19 @@
             bookcase.add(bracket);
         });
 
-        // Aligned brass plaques directly beneath Companies (left 3) & Projects (right 2)
+        // Brass plaques beneath the company and project books
         const companiesPlaque = new THREE.Mesh(
             new THREE.BoxGeometry(0.92, 0.132, 0.022),
             new THREE.MeshStandardMaterial({ map: createPlaqueTexture('COMPANIES', 0.92, 0.132), roughness: 0.32, metalness: 0.25 })
         );
-        companiesPlaque.position.set(-1.26, SHELF_Y, -0.08 + SHELF_D / 2 + 0.022);
+        companiesPlaque.position.set(-1.43, SHELF_Y, -0.08 + SHELF_D / 2 + 0.022);
         bookcase.add(companiesPlaque);
 
         const projectsPlaque = new THREE.Mesh(
             new THREE.BoxGeometry(0.84, 0.132, 0.022),
             new THREE.MeshStandardMaterial({ map: createPlaqueTexture('PROJECTS', 0.84, 0.132), roughness: 0.32, metalness: 0.25 })
         );
-        projectsPlaque.position.set(-0.27, SHELF_Y, -0.08 + SHELF_D / 2 + 0.022);
+        projectsPlaque.position.set(-0.35, SHELF_Y, -0.08 + SHELF_D / 2 + 0.022);
         bookcase.add(projectsPlaque);
 
         // === Stained-Glass Moon & Sun Walnut L-Bookends ===
@@ -2356,10 +2330,11 @@
             return group;
         }
 
-        // Place Moon (left) and Sun (right) bookends flanking all 5 volumes on the single floating shelf
+        // Place Moon (left) and Sun (right) bookends flanking all volumes on the single floating shelf
         const ALL_SHELF_BOOKS = [...TOP_SHELF_BOOKS, ...BOTTOM_SHELF_BOOKS];
-        const BOOKS_START_X = -1.78;
-        const BOOKS_TOTAL_W = ALL_SHELF_BOOKS.reduce((sum, b) => sum + b.thickness + 0.032, -0.032);
+        const BOOKS_START_X = -1.88;
+        const BOOK_GAP = 0.018;
+        const BOOKS_TOTAL_W = ALL_SHELF_BOOKS.reduce((sum, b) => sum + b.thickness + BOOK_GAP, -BOOK_GAP);
         const BOOKS_END_X = BOOKS_START_X + BOOKS_TOTAL_W;
 
         bookcase.add(createStainedGlassBookend('moon', BOOKS_START_X - 0.02));
@@ -2374,7 +2349,7 @@
         const PHOTO_H = 0.60;
 
         const miniFrame = new THREE.Group();
-        miniFrame.position.set(1.86, SHELF_Y + SHELF_THICK / 2 + FRAME_H / 2 + 0.004, -0.08);
+        miniFrame.position.set(1.93, SHELF_Y + SHELF_THICK / 2 + FRAME_H / 2 + 0.004, -0.08);
         miniFrame.rotation.y = -0.10;
 
         const bookendMat = new THREE.MeshStandardMaterial({ color: 0x26211c, roughness: 0.42, metalness: 0.55 });
@@ -2597,14 +2572,14 @@
             hitMeshes.push(spineMesh, frontCover, pageBlock, backCover, heroPlane);
         }
 
-        // Place all 5 books side-by-side on the single floating shelf between Moon & Sun bookends
+        // Place all books side-by-side on the single floating shelf between Moon & Sun bookends
         let cursorX = BOOKS_START_X;
         ALL_SHELF_BOOKS.forEach((book) => {
             const x = cursorX + book.thickness / 2;
             const y = SHELF_Y + SHELF_THICK / 2 + book.height / 2 + 0.002;
             const z = -0.04;
             buildBookMesh(book, new THREE.Vector3(x, y, z));
-            cursorX += book.thickness + 0.032;
+            cursorX += book.thickness + BOOK_GAP;
         });
 
         // ============================================================
@@ -2673,7 +2648,7 @@
                     <div class="site-showcase">
                         <div class="site-showcase-inner">
                             <a class="hero-shot-frame" href="${targetUrl}" target="_blank" rel="noopener" aria-label="Visit ${book.name}">
-                                <img class="hero-shot-img" src="${book.previewImg}" alt="${book.name} desktop hero screenshot">
+                                <img class="hero-shot-img" src="${book.previewImg}" alt="${book.name} preview">
                             </a>
 
                             <div class="site-showcase-copy">
@@ -2801,9 +2776,9 @@
         function getBaseCameraPos() {
             const aspect = window.innerWidth / window.innerHeight;
             if (aspect < 0.9) {
-                // Portrait mobile: center directly on all 5 books (x = -0.85) with subtle 3D elevation
+                // Portrait mobile: center directly on all books with subtle 3D elevation
                 const vFov = THREE.MathUtils.degToRad(camera.fov);
-                const desiredSpanW = 2.65;
+                const desiredSpanW = BOOKS_TOTAL_W + 0.64;
                 const z = Math.max(6.8, desiredSpanW / (2 * Math.tan(vFov / 2) * aspect));
                 return new THREE.Vector3(-1.15, 0.56, z);
             }
@@ -2815,7 +2790,7 @@
         function getBaseCameraTarget() {
             const aspect = window.innerWidth / window.innerHeight;
             return aspect < 0.9
-                ? new THREE.Vector3(-0.85, 0.04, 0)
+                ? new THREE.Vector3((BOOKS_START_X + BOOKS_END_X) / 2, 0.04, 0)
                 : new THREE.Vector3(0.05, -0.02, 0);
         }
 
@@ -3087,14 +3062,7 @@
 
         animate();
 
-        requestAnimationFrame(() => {
-            setTimeout(() => {
-                loaderEl.classList.add('is-done');
-                setTimeout(() => {
-                    if (window.__worldMapLoader) window.__worldMapLoader.stop();
-                }, 600);
-            }, 420);
-        });
+        requestAnimationFrame(() => loaderEl.classList.add('is-done'));
     </script>
 </body>
 

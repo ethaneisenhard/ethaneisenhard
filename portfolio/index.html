@@ -287,7 +287,7 @@
             gap: 28px;
         }
 
-        /* Crisp 16:10 Desktop Hero Screenshot — scrolls naturally with the text below */
+        /* Preview shares its aspect ratio with the 3D page. */
         .hero-shot-frame {
             display: block;
             width: 100%;
@@ -299,16 +299,8 @@
 
         .hero-shot-img {
             width: 100%;
-            aspect-ratio: 16 / 10;
-            object-fit: cover;
-            object-position: top center;
+            height: auto;
             display: block;
-        }
-
-        .hero-shot-img[src$="cemetery-conversations.jpg"] {
-            object-fit: contain;
-            object-position: center;
-            background: #09131f;
         }
 
         /* Clean borderless editorial typography directly on the open 3D book page */
@@ -1032,6 +1024,7 @@
                 logo: '../icons/brands/cemetery-conversations.svg',
                 logoMode: 'icon',
                 previewImg: '../images/previews/cemetery-conversations.jpg',
+                previewAspect: 1200 / 630,
                 color: '#102e31',
                 foil: '#9fefd5',
                 accent: '#6ee7b7',
@@ -1065,6 +1058,7 @@
                 logo: '../icons/brands/openlibrary.svg',
                 logoMode: 'icon',
                 previewImg: '../images/previews/openlibrary.jpg',
+                previewAspect: 1440 / 945,
                 color: '#59291f',
                 foil: '#ffe1a9',
                 accent: '#ffe1a9',
@@ -2491,9 +2485,9 @@
             pageBlock.userData.bookId = book.id;
             pivot.add(pageBlock);
 
-            // 3B. Razor-sharp full 2880×1800 16:10 hero screenshot with matching rounded corners on the 3D page
+            // 3B. Match the source image proportions through the entire book animation.
             const HERO_W = 0.78;
-            const HERO_H = HERO_W * (10 / 16); // exact 16:10
+            const HERO_H = HERO_W / (book.previewAspect ?? 16 / 10);
             const heroTex = muralLoader.load(book.previewImg);
             heroTex.colorSpace = THREE.SRGBColorSpace;
             heroTex.anisotropy = 8;
@@ -2648,7 +2642,7 @@
                     <div class="site-showcase">
                         <div class="site-showcase-inner">
                             <a class="hero-shot-frame" href="${targetUrl}" target="_blank" rel="noopener" aria-label="Visit ${book.name}">
-                                <img class="hero-shot-img" src="${book.previewImg}" alt="${book.name} preview">
+                                <img class="hero-shot-img" style="aspect-ratio: auto ${entry.heroW / entry.heroH}" src="${book.previewImg}" alt="${book.name} preview">
                             </a>
 
                             <div class="site-showcase-copy">
@@ -2908,13 +2902,13 @@
         }
 
         // Compute exact camera position so the 3D hero plane on the open book aligns pixel-for-pixel
-        // with .hero-shot-frame (width = min(960px, 100vw - 56px), top = 56px, aspect = 16:10)!
+        // with .hero-shot-frame at the current viewport size.
         function computeHeroMatchedCamera(entry) {
             const vw = readerBackdrop.clientWidth || window.innerWidth;
             const vh = readerBackdrop.clientHeight || window.innerHeight;
             const isMobile = isMobileViewport();
             const domW = isMobile ? (vw - 32) : Math.min(960, vw * 0.72, vw - 56);
-            const domH = domW * (10 / 16);
+            const domH = domW * entry.heroH / entry.heroW;
             const domTop = isMobile ? 20 : 56;
             const domCenterY = domTop + domH / 2;
 
@@ -2979,8 +2973,11 @@
                 const tOutZ = smoothstep(0.0, 0.46, openT);
                 const tAlignTurn = smoothstep(0.22, 0.52, openT);
                 const tCover = smoothstep(0.28, 0.62, openT);
-                const tCam = Math.pow(easeInOutCubic(openT), 1.85);
-                const tFade = smoothstep(0.84, 1.0, openT);
+                // Keep both images stationary throughout the crossfade in either direction.
+                const handoff = 0.90;
+                const cameraProgress = Math.min(openT / handoff, 1);
+                const tCam = Math.pow(easeInOutCubic(cameraProgress), 1.85);
+                const tFade = smoothstep(handoff, 1.0, openT);
 
                 const fromPos = targetOpenT === 1 ? startBookPos : activeEntry.homePos;
                 const zEase = 1 - Math.pow(1 - tOutZ, 1.85);

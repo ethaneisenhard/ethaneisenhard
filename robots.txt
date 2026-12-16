@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ethaneisenhard.com/sitemap.xml

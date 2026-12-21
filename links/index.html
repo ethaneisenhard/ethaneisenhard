@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Links — Ethan Eisenhard</title>
+    <meta name="description" content="Mini-SaaS apps and small corners of the internet built by Ethan Eisenhard — PartyWorld, Let's Play Cards, OpenLibrary, Cemetery Conversations, Prayer World, and Invention World.">
+    <meta name="author" content="Ethan Joshua Eisenhard">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://ethaneisenhard.com/links/">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://ethaneisenhard.com/links/">
+    <meta property="og:site_name" content="Ethan Eisenhard">
+    <meta property="og:title" content="Links — Ethan Eisenhard">
+    <meta property="og:description" content="Mini-SaaS apps and small worlds built by Ethan Eisenhard — PartyWorld, Let's Play Cards, OpenLibrary, Cemetery Conversations, Prayer World, and Invention World.">
+    <meta property="og:image" content="https://ethaneisenhard.com/images/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Ethan Eisenhard mini-SaaS links">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@ethaneisenhard">
+    <meta name="twitter:creator" content="@ethaneisenhard">
+    <meta property="twitter:domain" content="ethaneisenhard.com">
+    <meta property="twitter:url" content="https://ethaneisenhard.com/links/">
+    <meta name="twitter:title" content="Links — Ethan Eisenhard">
+    <meta name="twitter:description" content="Mini-SaaS apps and small worlds built by Ethan Eisenhard.">
+    <meta name="twitter:image" content="https://ethaneisenhard.com/images/og-image.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            "name": "Links — Ethan Eisenhard",
+            "url": "https://ethaneisenhard.com/links/",
+            "description": "Mini-SaaS apps and web projects built by Ethan Joshua Eisenhard.",
+            "author": {
+                "@type": "Person",
+                "name": "Ethan Joshua Eisenhard",
+                "url": "https://ethaneisenhard.com/"
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --bg: #070b14;
+            --surface: rgba(15, 20, 32, 0.78);
+            --surface-hover: rgba(20, 26, 42, 0.92);
+            --border: rgba(245, 243, 238, 0.11);
+            --border-strong: rgba(245, 243, 238, 0.22);
+            --text: #f8f7f4;
+            --text-muted: rgba(245, 243, 238, 0.78);
+            --text-subtle: rgba(245, 243, 238, 0.54);
+            --radius-card: 20px;
+            --radius-pill: 999px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            background-color: var(--bg);
+            color-scheme: dark;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100dvh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text);
+            background-color: var(--bg);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Ambient midnight starfield + soft atmospheric gradients */
+        .backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 80% 50% at 50% -10%, rgba(124, 58, 237, 0.22) 0%, transparent 65%),
+                radial-gradient(ellipse 55% 40% at 88% 28%, rgba(142, 197, 255, 0.1) 0%, transparent 60%),
+                radial-gradient(ellipse 55% 45% at 12% 76%, rgba(212, 170, 106, 0.08) 0%, transparent 62%),
+                var(--bg);
+        }
+
+        .backdrop::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: url("../assets/globe/night-sky.png");
+            background-size: cover;
+            background-position: center;
+            opacity: 0.48;
+            mix-blend-mode: screen;
+        }
+
+        .page {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 560px;
+            margin: 0 auto;
+            padding: max(20px, env(safe-area-inset-top, 0px)) 18px calc(56px + env(safe-area-inset-bottom, 0px));
+        }
+
+        /* === Top Navigation Bar === */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .pill-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 13px;
+            border-radius: var(--radius-pill);
+            border: 1px solid var(--border);
+            background: rgba(15, 20, 32, 0.65);
+            backdrop-filter: blur(16px) saturate(150%);
+            -webkit-backdrop-filter: blur(16px) saturate(150%);
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+        }
+
+        .pill-btn:hover,
+        .pill-btn:focus-visible {
+            color: var(--text);
+            background: rgba(25, 33, 52, 0.85);
+            border-color: var(--border-strong);
+            outline: none;
+        }
+
+        .pill-btn:active {
+            transform: scale(0.97);
+        }
+
+        .pill-btn svg {
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
+        }
+
+        .pill-btn.is-copied {
+            color: #c4b5fd;
+            border-color: rgba(196, 181, 253, 0.45);
+        }
+
+        /* === Profile Header === */
+        .profile {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .avatar-wrap {
+            position: relative;
+            width: 84px;
+            height: 84px;
+            margin-bottom: 14px;
+            border-radius: 50%;
+            padding: 3px;
+            background: linear-gradient(135deg, rgba(196, 181, 253, 0.65), rgba(142, 197, 255, 0.35), rgba(212, 170, 106, 0.45));
+            box-shadow:
+                0 12px 34px rgba(0, 0, 0, 0.5),
+                0 0 28px rgba(124, 58, 237, 0.22);
+        }
+
+        .avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            border: 2px solid var(--bg);
+        }
+
+        .profile-name {
+            margin: 0 0 6px;
+            font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: clamp(26px, 5vw, 31px);
+            font-weight: 700;
+            line-height: 1.12;
+            letter-spacing: -0.025em;
+            color: var(--text);
+        }
+
+        .profile-handle {
+            margin: 0 0 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            letter-spacing: 0.4px;
+            color: rgba(196, 181, 253, 0.85);
+        }
+
+        .profile-bio {
+            margin: 0 0 18px;
+            max-width: 400px;
+            font-size: 14.5px;
+            line-height: 1.55;
+            color: var(--text-muted);
+        }
+
+        .socials {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+
+        .social-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: rgba(15, 20, 32, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .social-btn img {
+            width: 17px;
+            height: 17px;
+            display: block;
+            opacity: 0.86;
+            transition: opacity 0.2s ease;
+        }
+
+        .social-btn:hover,
+        .social-btn:focus-visible {
+            transform: translateY(-2px);
+            background: rgba(30, 39, 60, 0.92);
+            border-color: var(--border-strong);
+            outline: none;
+        }
+
+        .social-btn:hover img,
+        .social-btn:focus-visible img {
+            opacity: 1;
+        }
+
+        /* === OG Link Cards Stack === */
+        .link-stack {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .link-item {
+            opacity: 0;
+            transform: translateY(12px);
+            animation: cardIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation-delay: calc(var(--i, 0) * 40ms);
+        }
+
+        @keyframes cardIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .og-card {
+            --card-accent: #a78bfa;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            border-radius: var(--radius-card);
+            overflow: hidden;
+            text-decoration: none;
+            color: var(--text);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(16px) saturate(140%);
+            -webkit-backdrop-filter: blur(16px) saturate(140%);
+            box-shadow:
+                0 12px 34px rgba(0, 0, 0, 0.42),
+                inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            transition:
+                transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.26s ease,
+                background-color 0.26s ease,
+                box-shadow 0.26s ease;
+        }
+
+        .og-card::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            border-radius: inherit;
+            background: radial-gradient(
+                110% 70% at 50% 100%,
+                color-mix(in srgb, var(--card-accent) 16%, transparent) 0%,
+                transparent 62%
+            );
+            opacity: 0;
+            transition: opacity 0.28s ease;
+        }
+
+        .og-card:hover,
+        .og-card:focus-visible {
+            transform: translateY(-3px);
+            background: var(--surface-hover);
+            border-color: color-mix(in srgb, var(--card-accent) 48%, rgba(255, 255, 255, 0.16));
+            box-shadow:
+                0 20px 44px rgba(0, 0, 0, 0.56),
+                0 0 0 1px color-mix(in srgb, var(--card-accent) 22%, transparent),
+                0 10px 30px color-mix(in srgb, var(--card-accent) 16%, transparent);
+            outline: none;
+        }
+
+        .og-card:hover::after,
+        .og-card:focus-visible::after {
+            opacity: 1;
+        }
+
+        .og-card:active {
+            transform: translateY(-1px) scale(0.992);
+        }
+
+        /* OG Image Frame (standard 1200x630 ratio) */
+        .og-media {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1200 / 630;
+            overflow: hidden;
+            background: #0b101b;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .og-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: var(--img-pos, center center);
+            display: block;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .og-card:hover .og-media img,
+        .og-card:focus-visible .og-media img {
+            transform: scale(1.028);
+        }
+
+        /* Clean Card Copy Body — Title + Description only */
+        .og-body {
+            position: relative;
+            z-index: 1;
+            padding: 15px 18px 17px;
+        }
+
+        .og-title {
+            margin: 0 0 5px;
+            font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 19px;
+            font-weight: 600;
+            line-height: 1.2;
+            letter-spacing: -0.015em;
+            color: var(--text);
+        }
+
+        .og-desc {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--text-muted);
+        }
+
+        /* === Footer === */
+        .footer {
+            margin-top: 38px;
+            padding-top: 22px;
+            border-top: 1px solid rgba(245, 243, 238, 0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            text-align: center;
+        }
+
+        .footer-nav {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 6px 16px;
+            font-size: 13px;
+        }
+
+        .footer-nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.18s ease;
+        }
+
+        .footer-nav a:hover,
+        .footer-nav a:focus-visible {
+            color: var(--text);
+            outline: none;
+        }
+
+        .footer-note {
+            margin: 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--text-subtle);
+            letter-spacing: 0.3px;
+        }
+
+        @media (max-width: 480px) {
+            .page {
+                padding-left: 14px;
+                padding-right: 14px;
+            }
+
+            .og-body {
+                padding: 13px 15px 15px;
+            }
+
+            .og-title {
+                font-size: 18px;
+            }
+
+            .og-desc {
+                font-size: 13.5px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .link-item {
+                opacity: 1;
+                transform: none;
+                animation: none;
+            }
+
+            .og-card,
+            .og-media img,
+            .social-btn,
+            .pill-btn {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="backdrop" aria-hidden="true"></div>
+
+    <div class="page">
+        <nav class="topbar" aria-label="Page navigation">
+            <a class="pill-btn" href="/">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 12H5m0 0 6 6m-6-6 6-6" />
+                </svg>
+                <span>ethaneisenhard.com</span>
+            </a>
+
+            <button type="button" class="pill-btn" id="shareBtn" aria-label="Share this links page">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" />
+                    <polyline points="16 6 12 2 8 6" />
+                    <line x1="12" y1="2" x2="12" y2="15" />
+                </svg>
+                <span id="shareLabel">Share</span>
+            </button>
+        </nav>
+
+        <header class="profile">
+            <div class="avatar-wrap">
+                <img class="avatar" src="../images/ethan-eisenhard.jpg" onerror="this.onerror=null;this.src='https://ethaneisenhard.com/images/ethan-eisenhard.jpg';" alt="Ethan Joshua Eisenhard" width="80" height="80">
+            </div>
+            <h1 class="profile-name">Ethan Eisenhard</h1>
+            <p class="profile-handle">@ethaneisenhard</p>
+            <p class="profile-bio">Artist &amp; engineer building playful mini-SaaS apps and small worlds on the internet.</p>
+
+            <div class="socials" aria-label="Social links">
+                <a class="social-btn" href="https://instagram.com/ethan.eisenhard" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram">
+                    <img src="../icons/instagram.svg" onerror="this.onerror=null;this.src='https://ethaneisenhard.com/icons/instagram.svg';" alt="" width="17" height="17">
+                </a>
+                <a class="social-btn" href="https://x.com/ethaneisenhard" target="_blank" rel="noopener" aria-label="X" title="X">
+                    <img src="../icons/x.svg" onerror="this.onerror=null;this.src='https://ethaneisenhard.com/icons/x.svg';" alt="" width="17" height="17">
+                </a>
+                <a class="social-btn" href="https://www.youtube.com/@ethaneisenhard" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube">
+                    <img src="../icons/youtube.svg" onerror="this.onerror=null;this.src='https://ethaneisenhard.com/icons/youtube.svg';" alt="" width="17" height="17">
+                </a>
+                <a class="social-btn" href="https://github.com/ethaneisenhard" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+                    <img src="../icons/github.svg" onerror="this.onerror=null;this.src='https://ethaneisenhard.com/icons/github.svg';" alt="" width="17" height="17">
+                </a>
+                <a class="social-btn" href="/portfolio/" aria-label="3D Portfolio" title="3D Portfolio">
+                    <img src="../icons/portfolio.svg" onerror="this.onerror=null;this.src='https://ethaneisenhard.com/icons/portfolio.svg';" alt="" width="17" height="17">
+                </a>
+                <a class="social-btn" href="https://digital-air-media.printful.me/" target="_blank" rel="noopener" aria-label="Print Shop" title="Print Shop">
+                    <img src="../icons/print.svg" onerror="this.onerror=null;this.src='https://ethaneisenhard.com/icons/print.svg';" alt="" width="17" height="17">
+                </a>
+            </div>
+        </header>
+
+        <main aria-label="Mini-SaaS projects">
+            <ul class="link-stack">
+                <li class="link-item" style="--i: 0;">
+                    <a class="og-card" href="https://partyworld.cc/" target="_blank" rel="noopener" style="--card-accent: #a855f7;">
+                        <div class="og-media">
+                            <img src="../images/links/partyworld.jpg" onerror="this.onerror=null;this.src='https://partyworld.cc/social-card.jpg';" alt="PartyWorld — Free Online Party Planner &amp; Group Weekend App" width="1200" height="630">
+                        </div>
+                        <div class="og-body">
+                            <h2 class="og-title">PartyWorld</h2>
+                            <p class="og-desc">Poll dates and stays, map 31 cities, track RSVPs, and split costs with one link.</p>
+                        </div>
+                    </a>
+                </li>
+
+                <li class="link-item" style="--i: 1;">
+                    <a class="og-card" href="https://letsplaycards.co/" target="_blank" rel="noopener" style="--card-accent: #e8c468;">
+                        <div class="og-media">
+                            <img src="../images/links/letsplaycards.png" onerror="this.onerror=null;this.src='https://letsplaycards.co/assets/og.png';" alt="Let's Play Cards — Play 40+ classic 52-card deck games online with friends" width="1200" height="630">
+                        </div>
+                        <div class="og-body">
+                            <h2 class="og-title">Let&rsquo;s Play Cards</h2>
+                            <p class="og-desc">Create a table, share a link, and play 40+ classic 52-card deck games free in your browser.</p>
+                        </div>
+                    </a>
+                </li>
+
+                <li class="link-item" style="--i: 2;">
+                    <a class="og-card" href="https://theopenlibrary.app/" target="_blank" rel="noopener" style="--card-accent: #74c69d;">
+                        <div class="og-media">
+                            <img src="../images/links/openlibrary.jpg" onerror="this.onerror=null;this.src='https://theopenlibrary.app/social.jpg';" alt="OpenLibrary — Catalog, track, and swap books on a 3D walnut bookshelf" width="1200" height="630">
+                        </div>
+                        <div class="og-body">
+                            <h2 class="og-title">OpenLibrary</h2>
+                            <p class="og-desc">Scan your books into a 3D bookshelf, swap titles with nearby readers, and join book clubs.</p>
+                        </div>
+                    </a>
+                </li>
+
+                <li class="link-item" style="--i: 3;">
+                    <a class="og-card" href="https://cemeteryconversations.com/" target="_blank" rel="noopener" style="--card-accent: #6ee7b7;">
+                        <div class="og-media">
+                            <img src="../images/links/cemetery-conversations.jpg" onerror="this.onerror=null;this.src='https://cemeteryconversations.com/world-previews/og/app.jpg';" alt="Cemetery Conversations — Interactive 3D Memorials &amp; Twilight Tombstone Sculptor" width="1200" height="630">
+                        </div>
+                        <div class="og-body">
+                            <h2 class="og-title">Cemetery Conversations</h2>
+                            <p class="og-desc">Sculpt a digital monument in a twilight 3D world, preserve voices, and link graves with QR plaques.</p>
+                        </div>
+                    </a>
+                </li>
+
+                <li class="link-item" style="--i: 4;">
+                    <a class="og-card" href="https://prayerworld.app/" target="_blank" rel="noopener" style="--card-accent: #f5cb86;">
+                        <div class="og-media">
+                            <img src="../images/links/prayerworld.jpg" onerror="this.onerror=null;this.src='https://prayerworld.app/og-image.jpg';" alt="Prayer World — Daily spiritual readings from nine traditions in one free morning email" width="1200" height="630">
+                        </div>
+                        <div class="og-body">
+                            <h2 class="og-title">Prayer World</h2>
+                            <p class="og-desc">Choose from nine spiritual traditions for one calm morning email — original text, summary, or both.</p>
+                        </div>
+                    </a>
+                </li>
+
+                <li class="link-item" style="--i: 5;">
+                    <a class="og-card" href="https://inventionworld.org/" target="_blank" rel="noopener" style="--card-accent: #8ec5ff;">
+                        <div class="og-media">
+                            <img src="../images/links/inventionworld.png" onerror="this.onerror=null;this.src='https://inventionworld.org/assets/og.png';" alt="Invention World — One invention in your inbox every day" width="1200" height="630">
+                        </div>
+                        <div class="og-body">
+                            <h2 class="og-title">Invention World</h2>
+                            <p class="og-desc">One remarkable invention in your inbox every day.</p>
+                        </div>
+                    </a>
+                </li>
+            </ul>
+        </main>
+
+        <footer class="footer">
+            <nav class="footer-nav" aria-label="More pages">
+                <a href="/">World Globe</a>
+                <a href="/portfolio/">3D Portfolio</a>
+                <a href="/resume">Resume</a>
+                <a href="https://digital-air-media.printful.me/" target="_blank" rel="noopener">Print Shop</a>
+            </nav>
+            <p class="footer-note">ethaneisenhard.com/links</p>
+        </footer>
+    </div>
+
+    <script>
+        (() => {
+            const btn = document.getElementById('shareBtn');
+            const label = document.getElementById('shareLabel');
+            if (!btn || !label) return;
+
+            const shareUrl = 'https://ethaneisenhard.com/links/';
+            let resetTimer = null;
+
+            function flashCopied() {
+                label.textContent = 'Copied';
+                btn.classList.add('is-copied');
+                clearTimeout(resetTimer);
+                resetTimer = setTimeout(() => {
+                    label.textContent = 'Share';
+                    btn.classList.remove('is-copied');
+                }, 1800);
+            }
+
+            btn.addEventListener('click', async () => {
+                if (navigator.share) {
+                    try {
+                        await navigator.share({
+                            title: 'Ethan Eisenhard — Links',
+                            text: 'Mini-SaaS apps built by Ethan Eisenhard',
+                            url: shareUrl
+                        });
+                        return;
+                    } catch (err) {
+                        if (err && err.name === 'AbortError') return;
+                    }
+                }
+                try {
+                    await navigator.clipboard.writeText(shareUrl);
+                    flashCopied();
+                } catch {
+                    const input = document.createElement('input');
+                    input.value = shareUrl;
+                    document.body.appendChild(input);
+                    input.select();
+                    document.execCommand('copy');
+                    input.remove();
+                    flashCopied();
+                }
+            });
+        })();
+    </script>
+</body>
+
+</html>
